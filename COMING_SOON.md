@@ -1,9 +1,11 @@
 # Coming soon page
 
-The public site shows only `index.html` from this folder.
+The public site shows only `coming-soon/index.html`.
 
-To launch the full site, replace everything in `vercel.json` with:
+To launch the full site:
 
-    { "framework": "tanstack-start" }
-
-The full site's build has been failing on Vercel since October 14, 2026, so fix that first.
+1. Run `npm install` and commit the new `package-lock.json`. The old one was
+   removed on Dec 28, 2026 because it pinned @tanstack/react-start 1.168.49,
+   which Vercel blocks for a security hole (CVE-2026-102989). Version 1.168.60
+   or later is needed.
+2. Replace everything in `vercel.json` with `{ "framework": "tanstack-start" }`.
