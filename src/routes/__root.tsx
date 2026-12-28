@@ -103,7 +103,46 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
+// While true, every public page shows only "Coming soon".
+// Running the site locally still shows the full version. Set to false to launch.
+const COMING_SOON = import.meta.env.PROD;
+
+function ComingSoon() {
+  return (
+    <html lang="en">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="robots" content="noindex, nofollow" />
+        <title>Coming soon</title>
+      </head>
+      <body
+        style={{
+          margin: 0,
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#000000",
+          color: "#E5E7EB",
+          fontFamily: "system-ui, sans-serif",
+          textAlign: "center",
+        }}
+      >
+        <main style={{ padding: 24 }}>
+          <h1 style={{ margin: 0, fontSize: 40 }}>Coming soon</h1>
+          <p style={{ margin: "16px 0 0", fontSize: 18, color: "#9CA3AF" }}>
+            This site is still being built.
+          </p>
+        </main>
+      </body>
+    </html>
+  );
+}
+
 function RootShell({ children }: { children: React.ReactNode }) {
+  if (COMING_SOON) return <ComingSoon />;
+
   return (
     <html lang="en">
       <head>
