@@ -21,7 +21,7 @@ Only the server key can change those last two.
 5. Set up Twilio and carrier registration, then test with your own phone.
 
 ## Review branch setup
-Apply `20261231_business_hours.sql` only to a test database first. Existing organizations default to 24-hour routing. Opening hours, after-hours greetings, and optional on-call phone are configurable in settings; no live migration has been applied for these changes.
+Business-hours migration `20261231233629_lonestar_business_hours.sql` was tested in an isolated PostgreSQL WASM database, approved and applied to LeadFlow production on Dec 31, 2026 UTC. Verified all four columns, unchanged existing settings, RLS enabled and zero opted-in live texting organizations. Existing organizations default to 24-hour routing. Configure hours, greetings, and optional on-call phone in settings; no actual carrier tests yet.
 
 ## Known limits
 - Review branch: press-1 screening and DialBridged distinguish an accepted human call from a voicemail pickup. This is tested with signed simulated webhooks; actual carrier devices and voicemail behavior still need a live test.
