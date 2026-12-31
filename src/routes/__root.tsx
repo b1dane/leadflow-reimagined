@@ -290,12 +290,7 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <a
-                  href="mailto:ops@velosys.io"
-                  className="text-[#1D4ED8] transition-colors hover:underline"
-                >
-                  ops@velosys.io
-                </a>
+                <Link to="/contact" className="text-[#1D4ED8] transition-colors hover:underline">Contact us</Link>
               </li>
             </ul>
           </div>

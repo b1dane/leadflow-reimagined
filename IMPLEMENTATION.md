@@ -1,10 +1,25 @@
-# LeadFlow: what works and what is left
+# Velo-Sys: what works and what is left
 
-- `src/lib/engine/engine.ts`: missed call and web lead conversations, booking, follow-ups, opt-outs. Rules only, no AI. Run `npm test`.
-- `supabase/migrations/20261230_make_signup_and_leads_work.sql`: fixes sign-up, lead privacy and lead visibility on the live database. Not applied yet.
+Rules only, no AI. Run `npm test` for the engine, settings and automation checks.
 
-## Left to build
-1. Run the migration, then build and test sign-up, the capture form and the dashboard.
-2. Connect Twilio: missed-call and incoming-text webhooks (check Twilio's signature), sending, delivery status, and a timer for follow-ups.
-3. Show the conversation and visits on the dashboard. Let owners set their area and open times.
-4. Rewrite the marketing pages to match what the product does. Speed, trial, calendar and response claims are not proven yet.
+## How it runs by itself
+- `src/lib/engine/engine.ts` decides what to say.
+- `src/lib/automation/core.ts` handles missed calls, texts, web leads and follow-ups.
+- `src/server.ts` answers `/api/twilio/voice`, `/api/twilio/voice-done`, `/api/twilio/sms` and `/api/cron/follow-ups`.
+- Call the follow-up address every 5 minutes with `POST` and the header `Authorization: Bearer CRON_SECRET`.
+
+## Real texts stay off until all of these are true
+`SMS_LIVE=true`, the Twilio keys are set, and the business has `text_number` and `live_texting` set in `org_settings`.
+Only the server key can change those last two.
+
+## Before launch
+1. Run both database files in `supabase/migrations` in date order, on a test copy first.
+2. Run `npm install`, `npm test` and `npm run build`, and fix anything the build reports. The build has not been run on this version.
+3. Put the settings from `.env.example` into Cloudflare. Never commit real values.
+4. Keep `vercel.json` until the old Vercel projects are deleted. It stops them from publishing the unfinished site.
+5. Set up Twilio and carrier registration, then test with your own phone.
+
+## Known limits
+- If the owner's own voicemail answers, the phone company reports the call as answered, so no text goes out.
+- A text that Twilio refuses is recorded as failed but not retried.
+- The price and other marketing copy still need a review against what is live.

@@ -69,6 +69,19 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname.startsWith("/api/")) {
+        const [{ handleAutomation }, { automationEnv, serverDeps }] = await Promise.all([
+          import("./lib/automation/http"),
+          import("./lib/automation/server"),
+        ]);
+        const answer = await handleAutomation(request, automationEnv(), () => serverDeps());
+        if (answer) return answer;
+      }
+    } catch (error) {
+      console.error(error);
+      return new Response("Something went wrong", { status: 500 });
+    }
+    try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

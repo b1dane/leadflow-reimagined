@@ -11,7 +11,7 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart(),
     nitro({
-      preset: "vercel",
+      preset: "cloudflare_module",
     }),
     viteReact(),
   ],
