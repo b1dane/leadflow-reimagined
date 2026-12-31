@@ -545,11 +545,7 @@ function Index() {
               )}
               {status === "error" && (
                 <p className="text-center text-xs text-[#DC2626]">
-                  Could not submit right now. Email us directly at{" "}
-                  <a href="mailto:ops@velosys.io" className="underline">
-                    ops@velosys.io
-                  </a>
-                  .
+                  Could not submit right now. Please try again in a few minutes.
                 </p>
               )}
             </form>

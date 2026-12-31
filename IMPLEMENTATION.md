@@ -1,12 +1,26 @@
-# LeadFlow: what works and what is left
+# Velo-Sys: what works and what is left
 
-- `src/lib/engine/engine.ts`: missed call and web lead conversations, booking, follow-ups, opt-outs. Rules only, no AI. Run `npm test`.
-- `supabase/migrations/20261230_make_signup_and_leads_work.sql`: fixes sign-up, lead privacy and lead visibility on the live database. Not applied yet.
-- `supabase/migrations/20261231040000_save_business_settings.sql`: saves ZIP codes, open times, phone and time zone to the account. Not applied yet. Until it is, the dashboard saves them on one device and says so.
+Rules only, no AI. Run `npm test` for the engine, settings and automation checks.
 
-## Left to build
-1. Run both migrations in order, then test sign-up, the capture form and the dashboard on the live site.
-2. Connect Twilio: missed-call and incoming-text webhooks (check Twilio's signature), sending, delivery status, and a timer for follow-ups.
-3. Send owner alerts to the owner's phone. Today they only show on the dashboard.
-4. Give open times real dates. Today they are typed labels such as "Tomorrow 9-11".
-5. Move hosting from Vercel to Cloudflare. The build still targets Vercel.
+## How it runs by itself
+- `src/lib/engine/engine.ts` decides what to say.
+- `src/lib/automation/core.ts` handles missed calls, texts, web leads and follow-ups.
+- `src/server.ts` answers `/api/twilio/voice`, `/api/twilio/voice-done`, `/api/twilio/sms` and `/api/cron/follow-ups`.
+- Call the follow-up address every 5 minutes with `POST` and the header `Authorization: Bearer CRON_SECRET`.
+
+## Real texts stay off until all of these are true
+`SMS_LIVE=true`, the Twilio keys are set, and the business has `text_number` and `live_texting` set in `org_settings`.
+Only the server key can change those last two.
+
+## Before launch
+1. Run `20261230_make_signup_and_leads_work.sql`, then `20261231_automation.sql`, on a test copy first. The dashboard and the web form need both. Never run `0001_velosys_multitenant.sql`.
+2. Run `npm install`, `npm test` and `npm run build`.
+3. Put the settings from `.env.example` into Cloudflare. Never commit real values.
+4. Keep `vercel.json` until the old Vercel projects are deleted. It stops them from publishing the unfinished site.
+5. Set up Twilio and carrier registration, then test with your own phone.
+
+## Known limits
+- Nothing calls the follow-up address yet, so follow-ups won't go out by themselves until a timer is set up.
+- If the owner's own voicemail answers, the phone company reports the call as answered, so no text goes out.
+- A text that Twilio refuses is recorded as failed but not retried.
+- The price and other marketing copy still need a review against what is live.

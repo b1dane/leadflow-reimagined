@@ -86,19 +86,16 @@ export type Database = {
       organizations: {
         Row: {
           created_at: string
-          engine_settings: Json | null
           id: string
           name: string
         }
         Insert: {
           created_at?: string
-          engine_settings?: Json | null
           id?: string
           name: string
         }
         Update: {
           created_at?: string
-          engine_settings?: Json | null
           id?: string
           name?: string
         }

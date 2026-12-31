@@ -11,10 +11,6 @@ const leadInputSchema = z.object({
   status: z.string().default("new"),
   notes: z.string().trim().max(2000).optional().or(z.literal("")),
   full_name: z.string().trim().max(120).optional().or(z.literal("")),
-  source: z.string().trim().max(40).optional(),
-  sms_consent: z.boolean().optional(),
-  conversation: z.record(z.unknown()).nullable().optional(),
-  next_follow_up_at: z.string().nullable().optional(),
 });
 
 export const listLeads = createServerFn({ method: "GET" })
@@ -48,10 +44,6 @@ export const createLead = createServerFn({ method: "POST" })
       notes: data.notes || null,
       user_id: context.userId,
     };
-    if (data.source !== undefined) payload.source = data.source;
-    if (data.sms_consent !== undefined) payload.sms_consent = data.sms_consent;
-    if (data.conversation !== undefined) payload.conversation = data.conversation;
-    if (data.next_follow_up_at !== undefined) payload.next_follow_up_at = data.next_follow_up_at;
 
     const { error, data: row } = await context.supabase
       .from("leads")
@@ -77,7 +69,11 @@ export const updateLead = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { error, data: row } = await context.supabase
       .from("leads")
-      .update(data.patch as never)
+      // Once the owner marks a job won or lost, stop the automatic follow-ups.
+      .update({
+        ...data.patch,
+        ...(data.patch.status === "won" || data.patch.status === "lost" ? { next_follow_up_at: null } : {}),
+      } as never)
       .eq("id", data.id)
       .eq("org_id", data.org_id)
       .select()
@@ -103,6 +99,9 @@ export const deleteLead = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+// The public sees this sentence; the technical reason stays in the server log.
+const CAPTURE_FAILED = "Could not send your request. Please try again or call the business.";
+
 const captureSchema = z
   .object({
     org_id: z.string().uuid("This form link isn't working. Please contact the business directly."),
@@ -118,6 +117,21 @@ const captureSchema = z
 export const captureLead = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => captureSchema.parse(input))
   .handler(async ({ data }) => {
+    if (data.phone) {
+      // Same automation as a missed call: texts them only if they agreed to it.
+      const { toE164, webLead } = await import("@/lib/automation/core");
+      const { serverDeps } = await import("@/lib/automation/server");
+      if (!toE164(data.phone)) throw new Error("Enter a 10-digit US phone number.");
+      try {
+        await webLead(serverDeps(), data.org_id, {
+          phone: data.phone, name: data.name, email: data.email, service: data.service, notes: data.notes, consent: data.sms_consent,
+        });
+      } catch (e) {
+        console.error("[captureLead]", e);
+        throw new Error(CAPTURE_FAILED);
+      }
+      return { ok: true };
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { error } = await supabaseAdmin.from("leads").insert({
@@ -135,9 +149,8 @@ export const captureLead = createServerFn({ method: "POST" })
     } as never);
 
     if (error) {
-      // The public sees a plain sentence; the technical reason stays in the server log.
       console.error("[captureLead]", error.code, error.message);
-      throw new Error("Could not send your request. Please try again or call the business.");
+      throw new Error(CAPTURE_FAILED);
     }
     return { ok: true };
   });

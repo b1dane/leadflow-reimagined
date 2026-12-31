@@ -132,9 +132,6 @@ function FAQPage() {
               Contact us
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <a href="mailto:ops@velosys.io" className="btn-secondary">
-              Email ops@velosys.io
-            </a>
           </div>
         </div>
       </section>
