@@ -15,8 +15,9 @@ Beat the core workflows of Callbacker Premium ($149) and LeadRing ($197), with d
 P0 — reliability, no loss:
 - [ ] Durable, idempotent message outbox with queued/sending/provider-accepted/delivered/failed status; distinguish definitive retryable errors from uncertain provider acceptance. Validate retries avoid duplicate texts; reject non-retryable opt-out failures; persist callbacks with signature authentication and tenant checks.
 - [ ] Manual owner takeover and reply: enforce organization membership, positive consent, STOP and concurrency; stop automated follow-ups before sending; audit and display actual delivery status. Never bypass opt-outs.
-- [ ] Configurable weekly business hours/time zone and separate closed-hours message, owner alert preferences and on-call number; outside hours route directly to fallback or an explicitly designated on-call person. No promises of immediate human response.
-- [ ] Owner-controlled text/voice templates and cadence with required identification/opt-out, length/cost checks, preview and versioning.
+- [x] Local draft: configurable weekly business hours/time zone, separate missed-call greetings and optional on-call number. Outside hours route directly to fallback or the explicitly designated on-call person. Migration must be applied to a test database and live routing verified before release. Owner alert preferences remain outstanding. No promises of immediate human response.
+- [x] Local draft: owner-controlled normal/after-hours missed-call text greeting with 160-character limit, required business identification and STOP opt-out appended, preview.
+- [ ] Full voice template customization, configurable follow-up cadence, versioning and per-template usage cost checks.
 P1 — competitive commercial offer:
 - [ ] External calendar sync with conflict protections, and simple scheduling status updates.
 - [ ] Source connectors (Google LSA, website, Facebook/Angi where accessible) with consent and identity provenance, deduplication and reliable webhook intake.

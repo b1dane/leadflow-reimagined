@@ -1,10 +1,14 @@
-import type { Business, Stage } from "./engine/engine.ts";
+import { defaultBusinessHours, normalizeBusinessHours, type DayHours, type Business, type Stage } from "./engine/engine.ts";
 
 export type OpenTime = { id: string; startsAt: string; endsAt: string };
 export type OrgEngineSettings = {
   businessName: string;
   phone: string;
   ownerPhone: string;
+  onCallPhone: string;
+  businessHours: DayHours[];
+  missedCallGreeting: string;
+  afterHoursGreeting: string;
   timezone: string;
   serviceZipsRaw: string;
   openTimes: OpenTime[];
@@ -22,7 +26,7 @@ export const US_TIMEZONES = [
 ] as const;
 
 export function defaultOrgSettings(orgName: string): OrgEngineSettings {
-  return { businessName: orgName || "Your Business", phone: "", ownerPhone: "", timezone: "America/Chicago", serviceZipsRaw: "", openTimes: [], textNumber: null, live: false };
+  return { businessName: orgName || "Your Business", phone: "", ownerPhone: "", onCallPhone: "", businessHours: defaultBusinessHours(), missedCallGreeting: "", afterHoursGreeting: "", timezone: "America/Chicago", serviceZipsRaw: "", openTimes: [], textNumber: null, live: false };
 }
 export function parseServiceZips(raw: string): string[] {
   return Array.from(new Set(raw.match(/\b\d{5}\b/g) ?? []));
@@ -53,6 +57,9 @@ export function settingsToBusiness(s: OrgEngineSettings, now = Date.now()): Busi
     name: s.businessName.trim() || "Your Business",
     phone: s.phone.trim() || "our office",
     timezone: s.timezone,
+    hours: normalizeBusinessHours(s.businessHours),
+    missedCallGreeting: s.missedCallGreeting,
+    afterHoursGreeting: s.afterHoursGreeting,
     serviceZips: parseServiceZips(s.serviceZipsRaw),
     slots: s.openTimes.filter((t) => Date.parse(t.startsAt) > now)
       .map((t) => ({ id: t.id, label: formatWindow(t.startsAt, t.endsAt, s.timezone), startsAt: Date.parse(t.startsAt) })),

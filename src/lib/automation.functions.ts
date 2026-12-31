@@ -3,9 +3,12 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { toE164 } from "@/lib/automation/core";
 import { US_TIMEZONES, parseServiceZips, type OrgEngineSettings } from "@/lib/org-settings";
+import { isWeeklyHours, normalizeBusinessHours } from "@/lib/engine/engine";
 
 const orgInput = z.object({ org_id: z.string().uuid() });
 const zones = US_TIMEZONES.map((t) => t.value) as string[];
+const weeklySchema = z.array(z.object({ mode: z.enum(["closed", "all_day", "hours"]), start: z.string(), end: z.string() })).length(7)
+  .refine(isWeeklyHours, "Business hours must end after they start. Split overnight hours across days.");
 
 export const getSettings = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
@@ -21,6 +24,7 @@ export const getSettings = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     return {
       businessName: s.data.display_name, phone: s.data.callback_phone, ownerPhone: s.data.owner_phone ?? "",
+      onCallPhone: s.data.on_call_phone ?? "", businessHours: normalizeBusinessHours(s.data.business_hours), missedCallGreeting: s.data.missed_call_greeting ?? "", afterHoursGreeting: s.data.after_hours_greeting ?? "",
       timezone: s.data.timezone, serviceZipsRaw: (s.data.service_zips ?? []).join(", "),
       textNumber: s.data.text_number, live: s.data.live_texting === true,
       openTimes: t.data.map((x: any) => ({ id: x.id, startsAt: x.starts_at, endsAt: x.ends_at })),
@@ -34,6 +38,10 @@ export const saveSettings = createServerFn({ method: "POST" })
       businessName: z.string().trim().min(2).max(120),
       phone: z.string().trim().max(40),
       ownerPhone: z.string().trim().max(40),
+      onCallPhone: z.string().trim().max(40),
+      businessHours: weeklySchema,
+      missedCallGreeting: z.string().trim().max(160),
+      afterHoursGreeting: z.string().trim().max(160),
       timezone: z.string().refine((x) => zones.includes(x), "Choose a time zone"),
       serviceZipsRaw: z.string().max(4000),
     }).parse(v),
@@ -41,8 +49,11 @@ export const saveSettings = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const owner = data.ownerPhone ? toE164(data.ownerPhone) : null;
     if (data.ownerPhone && !owner) throw new Error("Enter a 10-digit US number for your own phone.");
+    const onCall = data.onCallPhone ? toE164(data.onCallPhone) : null;
+    if (data.onCallPhone && !onCall) throw new Error("Enter a 10-digit US number for your on-call phone.");
     const { data: saved, error } = await (context.supabase as any).from("org_settings").update({
-      display_name: data.businessName, callback_phone: data.phone, owner_phone: owner, timezone: data.timezone,
+      display_name: data.businessName, callback_phone: data.phone, owner_phone: owner, on_call_phone: onCall, timezone: data.timezone,
+      business_hours: data.businessHours, missed_call_greeting: data.missedCallGreeting, after_hours_greeting: data.afterHoursGreeting,
       service_zips: parseServiceZips(data.serviceZipsRaw), updated_at: new Date().toISOString(),
     }).eq("org_id", data.org_id).select("org_id");
     if (error) throw new Error(error.message);

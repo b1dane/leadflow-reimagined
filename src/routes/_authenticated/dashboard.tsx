@@ -239,9 +239,9 @@ function DashboardInner() {
 
   const handleSaveSettings = async (e: FormEvent) => {
     e.preventDefault();
-    const { businessName, phone, ownerPhone, timezone, serviceZipsRaw } = settings;
+    const { businessName, phone, ownerPhone, onCallPhone, businessHours, missedCallGreeting, afterHoursGreeting, timezone, serviceZipsRaw } = settings;
     const saved = await attempt(() =>
-      storeSettings({ data: { org_id: orgId!, businessName, phone, ownerPhone, timezone, serviceZipsRaw } }),
+      storeSettings({ data: { org_id: orgId!, businessName, phone, ownerPhone, onCallPhone, businessHours, missedCallGreeting, afterHoursGreeting, timezone, serviceZipsRaw } }),
     );
     if (!saved) return;
     setSaveBanner("Settings saved.");
@@ -935,6 +935,33 @@ function DashboardInner() {
                   Bookings, emergencies and &quot;please call me&quot; alerts are texted here too.
                 </p>
               </div>
+
+              <div>
+                <label htmlFor="on-call-phone" className="font-mono-rule mb-1 block text-xs text-[#52525B]">AFTER-HOURS ON-CALL PHONE (OPTIONAL)</label>
+                <input id="on-call-phone" type="tel" value={settings.onCallPhone}
+                  onChange={e => setSettings({ ...settings, onCallPhone: e.target.value })}
+                  className="w-full rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] px-3 py-2 text-sm focus:border-[#1D4ED8] focus:bg-white focus:outline-none" />
+                <p className="mt-1 text-xs text-[#71717A]">If blank, closed-hours calls go directly to the answering menu. The owner still gets lead alerts when live messaging is enabled.</p>
+              </div>
+              <fieldset className="space-y-2">
+                <legend className="font-semibold text-sm">Business hours</legend>
+                <p className="text-xs text-[#52525B]">Set hours in your selected time zone. Overnight shifts must be split into two days. Scheduled follow-ups still run only 8 a.m.–8 p.m.</p>
+                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, i) => {
+                  const value = settings.businessHours[i];
+                  const update = (patch: Partial<typeof value>) => setSettings({ ...settings, businessHours: settings.businessHours.map((d, j) => j === i ? { ...d, ...patch } : d) });
+                  return <div key={day} className="rounded-lg border border-[#E4E4E7] p-2">
+                    <div className="flex items-center justify-between gap-2"><label htmlFor={`hours-${i}`} className="text-sm font-medium">{day}</label><select id={`hours-${i}`} className="rounded border bg-white p-2 text-sm" value={value.mode} onChange={e => update({mode: e.target.value as typeof value.mode})}><option value="all_day">Open 24h</option><option value="hours">Set hours</option><option value="closed">Closed</option></select></div>
+                    {value.mode === "hours" && <div className="mt-2 grid grid-cols-2 gap-2"><label className="min-w-0 text-xs">Opens<input aria-label={`${day} opens`} type="time" className="block w-full rounded border p-2" value={value.start} onChange={e => update({start:e.target.value})}/></label><label className="min-w-0 text-xs">Closes<input aria-label={`${day} closes`} type="time" className="block w-full rounded border p-2" value={value.end} onChange={e => update({end:e.target.value})}/></label></div>}
+                  </div>;
+                })}
+              </fieldset>
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-semibold">Missed-call text greetings</legend>
+                <p className="text-xs text-[#71717A]">The normal flow always includes business identification, the intake question, and STOP opt-out wording. Only edit the greeting.</p>
+                <label className="block text-xs font-medium">During open hours<textarea className="mt-1 block w-full rounded border p-2 text-sm" maxLength={160} rows={2} value={settings.missedCallGreeting} placeholder="Sorry we missed your call." onChange={e => setSettings({...settings,missedCallGreeting:e.target.value})}/></label>
+                <label className="block text-xs font-medium">After hours<textarea className="mt-1 block w-full rounded border p-2 text-sm" maxLength={160} rows={2} value={settings.afterHoursGreeting} placeholder="Sorry we missed your call." onChange={e => setSettings({...settings,afterHoursGreeting:e.target.value})}/></label>
+                <div className="rounded-lg bg-[#F4F4F5] p-3 text-sm text-[#52525B]"><strong>After-hours example:</strong> Hi, this is {settings.businessName || "Your Business"}. {settings.afterHoursGreeting || "Sorry we missed your call."} What do you need help with? Reply STOP to opt out.</div>
+              </fieldset>
 
               <div>
                 <label className="font-mono-rule mb-1 block text-xs text-[#52525B]">

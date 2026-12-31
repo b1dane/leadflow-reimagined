@@ -14,6 +14,8 @@ export type Org = {
   textNumber: string | null;
   /** The owner's own phone. Gets forwarded calls and important alerts. */
   ownerPhone: string | null;
+  /** Optional after-hours service line, never used unless configured. */
+  onCallPhone?: string | null;
   /** Off by default. Nothing real is sent unless this and the server switch are both on. */
   live: boolean;
   business: Business;

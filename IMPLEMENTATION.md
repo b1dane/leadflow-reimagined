@@ -5,7 +5,7 @@ Rules only, no AI. Run `npm test` for the engine, settings and automation checks
 ## How it runs by itself
 - `src/lib/engine/engine.ts` decides what to say.
 - `src/lib/automation/core.ts` handles missed calls, texts, web leads and follow-ups.
-- `src/server.ts` answers `/api/twilio/voice`, `/api/twilio/voice-done`, `/api/twilio/sms` and `/api/cron/follow-ups`.
+- `src/server.ts` dispatches signed Twilio voice and SMS routes (including screen, menu, and urgent callback routes), and the follow-up timer.
 - `src/nitro/follow-up-timer.ts` sends due follow-ups. Cloudflare runs it every 5 minutes (`triggers` in `wrangler.jsonc`).
 - `/api/cron/follow-ups` does the same by hand: `POST` with the header `Authorization: Bearer CRON_SECRET`. It stays off until `CRON_SECRET` is set.
 
@@ -20,7 +20,10 @@ Only the server key can change those last two.
 4. Keep `vercel.json` until the old Vercel projects are deleted. It stops them from publishing the unfinished site.
 5. Set up Twilio and carrier registration, then test with your own phone.
 
+## Review branch setup
+Apply `20261231_business_hours.sql` only to a test database first. Existing organizations default to 24-hour routing. Opening hours, after-hours greetings, and optional on-call phone are configurable in settings; no live migration has been applied for these changes.
+
 ## Known limits
-- If the owner's own voicemail answers, the phone company reports the call as answered, so no text goes out.
+- Review branch: press-1 screening and DialBridged distinguish an accepted human call from a voicemail pickup. This is tested with signed simulated webhooks; actual carrier devices and voicemail behavior still need a live test.
 - A text that Twilio refuses is recorded as failed but not retried.
 - The price and other marketing copy still need a review against what is live.

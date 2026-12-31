@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Lead } from "../engine/engine.ts";
+import { normalizeBusinessHours, type Lead } from "../engine/engine.ts";
 import { formatWindow, leadStatusFromStage } from "../org-settings.ts";
 import type { LeadRow, Org, Store } from "./core.ts";
 
@@ -19,9 +19,9 @@ export function supabaseStore(db: SupabaseClient<any>): Store {
     const times = ok(await db.from("open_times").select("id, starts_at, ends_at").eq("org_id", s.org_id)
       .is("lead_id", null).gt("starts_at", new Date(Date.now() + 3_600_000).toISOString()).order("starts_at").limit(12)) as Row[];
     return {
-      id: s.org_id, textNumber: s.text_number, ownerPhone: s.owner_phone, live: s.live_texting === true,
+      id: s.org_id, textNumber: s.text_number, ownerPhone: s.owner_phone, onCallPhone: s.on_call_phone ?? null, live: s.live_texting === true,
       business: {
-        name: s.display_name, phone: s.callback_phone, timezone: s.timezone, serviceZips: s.service_zips ?? [],
+        name: s.display_name, phone: s.callback_phone, timezone: s.timezone, hours: normalizeBusinessHours(s.business_hours), missedCallGreeting: s.missed_call_greeting ?? "", afterHoursGreeting: s.after_hours_greeting ?? "", serviceZips: s.service_zips ?? [],
         slots: times.map((t) => ({ id: t.id, label: formatWindow(t.starts_at, t.ends_at, s.timezone), startsAt: Date.parse(t.starts_at) })),
       },
     };

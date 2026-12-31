@@ -1,6 +1,7 @@
 /** Web addresses that Twilio and the follow-up timer call. */
 import { followUps, onMissedCall, onText, onVoiceCallback, type Deps } from "./core.ts";
 import { sameText, twilioSignature } from "./twilio.ts";
+import { isBusinessOpen } from "../engine/engine.ts";
 
 export type Env = { PUBLIC_URL?: string; TWILIO_AUTH_TOKEN?: string; CRON_SECRET?: string };
 const xml = (inner = "", status = 200) =>
@@ -54,8 +55,10 @@ export async function handleAutomation(request: Request, env: Env, deps: () => D
   }
   const org = await d.store.orgByNumber(to);
   if (!org || !form.CallSid) return xml("<Reject/>");
-  if (path === "/api/twilio/voice" && org.ownerPhone) {
-    return xml(dialOwner(org.ownerPhone, "/api/twilio/voice-done"));
+  const isOpen = isBusinessOpen(org.business, (d.now ?? Date.now)());
+  const routingPhone = isOpen ? org.ownerPhone : org.onCallPhone;
+  if (path === "/api/twilio/voice" && routingPhone) {
+    return xml(dialOwner(routingPhone, "/api/twilio/voice-done"));
   }
   if (path === VOICE_MENU) {
     const digit = form.Digits;
@@ -70,8 +73,8 @@ export async function handleAutomation(request: Request, env: Env, deps: () => D
     if (digit === "2" || digit === "3") {
       const response = await onVoiceCallback(d, { id: form.CallSid, from, to, urgent: digit === "3" });
       if (response === "ignored") return xml("<Say>We could not capture your number. Please call again with caller ID enabled.</Say><Hangup/>");
-      if (digit === "3" && org.ownerPhone && response !== "duplicate") {
-        return xml("<Say>If anyone is in immediate danger, hang up and call 911. Connecting you to our team now.</Say>" + dialOwner(org.ownerPhone, URGENT_DONE));
+      if (digit === "3" && routingPhone && response !== "duplicate") {
+        return xml("<Say>If anyone is in immediate danger, hang up and call 911. Connecting you to our team now.</Say>" + dialOwner(routingPhone, URGENT_DONE));
       }
       return xml(callbackAcknowledged);
     }

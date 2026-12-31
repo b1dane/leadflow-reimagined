@@ -39,3 +39,30 @@ test("settings drive the engine and past times are dropped", () => {
   for (const t of ["Leaking pipe today 77002", "1", "Sam Lee, 120 Oak St"]) lead = receiveText(b, lead, t, now);
   assert.equal(leadStatusFromStage(lead.stage), "booked");
 });
+
+test("weekly schedule, greetings and on-call fields reach the engine without changing old defaults", () => {
+  const settings = defaultOrgSettings("Bayou Plumbing");
+  assert.equal(settings.businessHours.length, 7);
+  assert.ok(settings.businessHours.every(d => d.mode === "all_day"));
+  settings.businessHours[5] = { mode: "closed", start: "09:00", end: "17:00" };
+  settings.afterHoursGreeting = "Our office is closed; we can still help.";
+  settings.missedCallGreeting = "Thanks for calling today.";
+  const b = settingsToBusiness(settings);
+  const evening = Date.parse("2027-01-09T04:30:00Z"); // Friday 10:30 pm CST
+  const lead = startLead(b, { source: "missed_call", phone: "7135550199" }, evening);
+  assert.match(lead.messages[0].text, /Bayou Plumbing.*office is closed.*Reply STOP/s);
+});
+
+test("schedule boundaries and daylight saving are evaluated in the business time zone", async () => {
+  const { isBusinessOpen, isWeeklyHours, normalizeBusinessHours } = await import("../src/lib/engine/engine.ts");
+  const setting = defaultOrgSettings("Bayou Plumbing");
+  setting.businessHours = Array.from({ length: 7 }, (_, i) => ({ mode: i === 0 || i === 6 ? "closed" : "hours", start: "08:00", end: "17:00" }));
+  const b = settingsToBusiness(setting);
+  assert.equal(isBusinessOpen(b, Date.parse("2027-01-08T13:59:00Z")), false);
+  assert.equal(isBusinessOpen(b, Date.parse("2027-01-08T14:00:00Z")), true);
+  assert.equal(isBusinessOpen(b, Date.parse("2027-01-08T23:00:00Z")), false);
+  assert.equal(isBusinessOpen(b, Date.parse("2027-07-08T13:00:00Z")), true);
+  assert.equal(isBusinessOpen(b, Date.parse("2027-07-10T15:00:00Z")), false);
+  assert.equal(isWeeklyHours([{mode:"hours",start:"17:00",end:"08:00"}]), false);
+  assert.ok(normalizeBusinessHours([{mode:"hours"}]).every(d => d.mode === "closed"));
+});

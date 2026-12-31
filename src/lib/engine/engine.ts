@@ -10,10 +10,43 @@ export type Stage =
   | "booked" | "handoff" | "opted_out" | "no_consent" | "closed";
 
 export type Slot = { id: string; label: string; startsAt: number };
+export type DayHours = { mode: "closed" | "all_day" | "hours"; start: string; end: string };
+const TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+export function defaultBusinessHours(): DayHours[] {
+  return Array.from({ length: 7 }, () => ({ mode: "all_day", start: "09:00", end: "17:00" }));
+}
+export function isWeeklyHours(value: unknown): value is DayHours[] {
+  return Array.isArray(value) && value.length === 7 && value.every((v: unknown) => {
+    if (!v || typeof v !== "object") return false;
+    const day = v as DayHours;
+    return ["closed", "all_day", "hours"].includes(day.mode) && typeof day.start === "string" &&
+      typeof day.end === "string" && TIME.test(day.start) && TIME.test(day.end) &&
+      (day.mode !== "hours" || minutes(day.end) > minutes(day.start));
+  });
+}
+export function normalizeBusinessHours(value: unknown): DayHours[] {
+  if (value === null || value === undefined) return defaultBusinessHours();
+  return isWeeklyHours(value) ? value.map((d) => ({ ...d })) : defaultBusinessHours().map(d => ({ ...d, mode: "closed" }));
+}
+export function isBusinessOpen(b: Business, at: number): boolean {
+  const hours = normalizeBusinessHours(b.hours);
+  const parts = new Intl.DateTimeFormat("en-US", { weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: b.timezone }).formatToParts(at);
+  const part = (key: string) => parts.find(p => p.type === key)?.value ?? "";
+  const day = hours[DAYS.indexOf(part("weekday"))];
+  if (!day || day.mode === "closed") return false;
+  if (day.mode === "all_day") return true;
+  const clock = Number(part("hour")) * 60 + Number(part("minute"));
+  return clock >= minutes(day.start) && clock < minutes(day.end);
+}
 export type Business = {
   name: string;
   phone: string;
   timezone: string;
+  hours?: DayHours[];
+  missedCallGreeting?: string;
+  afterHoursGreeting?: string;
   /** Empty means every ZIP code is accepted. */
   serviceZips: string[];
   slots: Slot[];
@@ -136,7 +169,8 @@ export function startLead(
   const first = l.name ? ` ${l.name.split(/\s+/)[0]}` : "";
   if (e.source === "missed_call") {
     alertOwner(l, "new", `Missed call from ${l.phone}. Check the lead inbox.`, now);
-    say(l, `Hi${first}, this is ${b.name}. Sorry we missed your call. ${question(b, l)} Reply STOP to opt out.`, now);
+    const greeting = (isBusinessOpen(b, now) ? b.missedCallGreeting : b.afterHoursGreeting)?.trim() || "Sorry we missed your call.";
+    say(l, `Hi${first}, this is ${b.name}. ${greeting} ${question(b, l)} Reply STOP to opt out.`, now);
   } else if (e.source === "text") {
     alertOwner(l, "new", `New text from ${l.phone}.`, now);
     return l;

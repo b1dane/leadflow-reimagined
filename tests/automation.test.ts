@@ -264,3 +264,45 @@ test("new voice routes reject forged provider signatures", async () => {
   assert.equal(response!.status, 403);
   assert.equal(w.leads.length, 0);
 });
+
+test("after-hours with no on-call number answers immediately instead of ringing the owner", async () => {
+  const { w, d, to } = world();
+  const original = d.store.orgByNumber;
+  d.store.orgByNumber = async n => {
+    const org = await original(n);
+    if (org) org.business.hours = Array.from({ length: 7 }, () => ({ mode: "hours", start: "08:00", end: "17:00" }));
+    return org;
+  };
+  w.now = Date.parse("2027-01-06T04:00:00Z"); // Tuesday 10 p.m. Houston
+  const answer = await (await handleAutomation(post("/api/twilio/voice", { From: A, To: ME, CallSid: "night0" }), env, () => d))!.text();
+  assert.doesNotMatch(answer, /<Dial/);
+  assert.match(answer, /<Gather/);
+  assert.equal(to(A).length, 1);
+});
+
+test("configured on-call number gets screened after-hours calls", async () => {
+  const { w, d } = world({ onCallPhone: "+17135559001" });
+  const original = d.store.orgByNumber;
+  d.store.orgByNumber = async n => {
+    const org = await original(n);
+    if (org) org.business.hours = Array.from({ length: 7 }, () => ({ mode: "hours", start: "08:00", end: "17:00" }));
+    return org;
+  };
+  w.now = Date.parse("2027-01-06T04:00:00Z");
+  const answer = await (await handleAutomation(post("/api/twilio/voice", { From: A, To: ME, CallSid: "night1" }), env, () => d))!.text();
+  assert.match(answer, /<Number[^>]*>\+17135559001<\/Number>/);
+  assert.doesNotMatch(answer, /18325552200/);
+});
+
+test("configured business hours use the normal screened route when open", async () => {
+  const { w, d } = world({ onCallPhone: "+17135559001" });
+  const original = d.store.orgByNumber;
+  d.store.orgByNumber = async n => {
+    const org = await original(n);
+    if (org) org.business.hours = Array.from({ length: 7 }, () => ({ mode: "hours", start: "08:00", end: "17:00" }));
+    return org;
+  };
+  w.now = T;
+  const answer = await (await handleAutomation(post("/api/twilio/voice", { From: A, To: ME, CallSid: "open1" }), env, () => d))!.text();
+  assert.match(answer, /<Number[^>]*>\+18325552200<\/Number>/);
+});
