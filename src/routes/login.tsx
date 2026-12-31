@@ -14,6 +14,9 @@ export const Route = createFileRoute("/login")({
   }),
 });
 
+// Google sign-in has to be switched on in Supabase first, so the button is hidden until then.
+const GOOGLE_LOGIN = import.meta.env.VITE_GOOGLE_LOGIN === "true";
+
 function LoginPage() {
   const { session, loading } = useAuth();
   const navigate = useNavigate();
@@ -93,17 +96,21 @@ function LoginPage() {
               : "Set up your business workspace in under a minute."}
           </p>
 
-          <button type="button" onClick={google} className="btn-secondary mt-6 w-full">
-            <GoogleIcon /> Continue with Google
-          </button>
+          {GOOGLE_LOGIN && (
+            <>
+              <button type="button" onClick={google} className="btn-secondary mt-6 w-full">
+                <GoogleIcon /> Continue with Google
+              </button>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-[#71717A]">
-            <div className="h-px flex-1 bg-[#E4E4E7]" />
-            <span>or</span>
-            <div className="h-px flex-1 bg-[#E4E4E7]" />
-          </div>
+              <div className="my-5 flex items-center gap-3 text-xs text-[#71717A]">
+                <div className="h-px flex-1 bg-[#E4E4E7]" />
+                <span>or</span>
+                <div className="h-px flex-1 bg-[#E4E4E7]" />
+              </div>
+            </>
+          )}
 
-          <form onSubmit={submit} className="space-y-3.5">
+          <form onSubmit={submit} className={GOOGLE_LOGIN ? "space-y-3.5" : "mt-6 space-y-3.5"}>
             <div>
               <label className="font-mono-rule mb-1 block text-xs text-[#52525B]">EMAIL</label>
               <input
