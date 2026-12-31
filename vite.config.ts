@@ -12,6 +12,7 @@ export default defineConfig({
     tanstackStart(),
     nitro({
       preset: "cloudflare_module",
+      plugins: ["./src/nitro/follow-up-timer.ts"],
     }),
     viteReact(),
   ],

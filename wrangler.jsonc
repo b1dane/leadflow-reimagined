@@ -5,6 +5,9 @@
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "preview_urls": false,
+  // Checks for due follow-ups every 5 minutes.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true },
   // Public settings only. SUPABASE_SERVICE_ROLE_KEY and other private keys are
   // saved as secrets in Cloudflare and must never be added to this file.
   "vars": {
