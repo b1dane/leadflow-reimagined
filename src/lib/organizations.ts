@@ -8,32 +8,19 @@ const createOrgSchema = z.object({
 
 /**
  * Create a new organization (business) for the current user.
- * Also adds them as owner in org_members if that table exists.
  */
 export const createOrganization = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => createOrgSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { data: org, error } = await context.supabase
-      .from("organizations")
-      .insert({ name: data.name })
-      .select()
-      .single();
+    // One database function creates the business and its owner together.
+    const { data: org, error } = await context.supabase.rpc(
+      "create_organization" as never,
+      { p_name: data.name } as never,
+    );
 
     if (error) throw new Error(error.message);
-
-    // Best-effort: add to org_members if the table/columns exist
-    try {
-      await context.supabase.from("org_members").insert({
-        org_id: org.id,
-        user_id: context.userId,
-        role: "owner",
-      });
-    } catch {
-      // org_members may have different column names; ignore for now
-    }
-
-    return org;
+    return org as unknown as { id: string; name: string };
   });
 
 /**
