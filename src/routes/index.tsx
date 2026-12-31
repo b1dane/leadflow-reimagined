@@ -13,8 +13,6 @@ import {
   Activity,
   ChevronDown,
   Clock,
-  Star,
-  Shield,
 } from "lucide-react";
 import { submitIntake } from "@/lib/leads.functions";
 
@@ -163,34 +161,6 @@ function ConversationScreenshot() {
         </div>
       </div>
     </div>
-  );
-}
-
-/* ── SOCIAL PROOF STRIP (light) ── */
-function SocialProof() {
-  return (
-    <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}>
-      <div className="mx-auto max-w-6xl px-6 py-10">
-        <p className="text-center text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#6B7280" }}>
-          Trusted by contractors across Houston & beyond
-        </p>
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-8 md:gap-16">
-          {[
-            { icon: Star, label: "100+ leads responded daily" },
-            { icon: Clock, label: "Responds in under 8 seconds" },
-            { icon: Shield, label: "24/7 coverage" },
-            { icon: CheckCircle, label: "No contracts" },
-          ].map(({ icon: Icon, label }) => (
-            <div key={label} className="flex items-center gap-2">
-              <Icon className="h-4 w-4" style={{ color: "#1D4ED8" }} />
-              <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#6B7280" }}>
-                {label}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -382,92 +352,6 @@ function Features() {
               </div>
             </div>
           ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* ── CASE STUDY (light) ── */
-function ProofSection() {
-  return (
-    <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}>
-      <div className="mx-auto max-w-6xl px-6 section-padding">
-        <div className="mx-auto max-w-2xl text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#1D4ED8" }}>
-            // Case study
-          </p>
-          <h2 className="mt-4 text-3xl font-bold tracking-tight md:text-5xl" style={{ color: "#1F2937" }}>
-            See what happens with VeloSys
-          </h2>
-          <p className="mt-4" style={{ color: "#6B7280" }}>
-            Real results from an actual HVAC contractor in Houston.
-          </p>
-        </div>
-
-        <div className="mt-16 mx-auto max-w-4xl">
-          <div className="card-light rounded-2xl p-8 md:p-12">
-            <div className="flex flex-col gap-8 md:flex-row md:items-center md:gap-12">
-              {/* Before / After numbers */}
-              <div className="flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#1D4ED8" }}>Before</p>
-                <div className="mt-3 space-y-4">
-                  <div className="rounded-lg p-4 border" style={{ borderColor: "rgba(220,38,38,0.3)", backgroundColor: "rgba(220,38,38,0.04)" }}>
-                    <p className="text-2xl font-bold" style={{ color: "#DC2626" }}>
-                      22% of calls missed
-                    </p>
-                    <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
-                      One in five customers calling never got through to a person.
-                    </p>
-                  </div>
-                  <div className="rounded-lg p-4 card-light">
-                    <p className="text-2xl font-bold" style={{ color: "#1F2937" }}>
-                      15+ min avg. response
-                    </p>
-                    <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
-                      When someone did get a call back, the customer had already moved on.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="hidden md:flex items-center justify-center">
-                <ArrowRight className="h-8 w-8" style={{ color: "#1D4ED8" }} />
-              </div>
-
-              <div className="flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#059669" }}>After 30 days with VeloSys</p>
-                <div className="mt-3 space-y-4">
-                  <div className="rounded-lg p-4 border" style={{ borderColor: "rgba(5,150,105,0.3)", backgroundColor: "rgba(5,150,105,0.04)" }}>
-                    <p className="text-2xl font-bold" style={{ color: "#059669" }}>
-                      100% of leads responded
-                    </p>
-                    <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
-                      Every single lead got a response in under 10 seconds.
-                    </p>
-                  </div>
-                  <div className="rounded-lg p-4 border" style={{ borderColor: "rgba(5,150,105,0.3)", backgroundColor: "rgba(5,150,105,0.04)" }}>
-                    <p className="text-2xl font-bold" style={{ color: "#059669" }}>
-                      40% more booked jobs
-                    </p>
-                    <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
-                      More appointments booked. More jobs completed. More revenue.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 pt-6 border-t" style={{ borderColor: "#E5E7EB" }}>
-              <p className="text-sm italic" style={{ color: "#6B7280" }}>
-                &ldquo;I was losing jobs while I was on other jobs. Now VeloSys handles the front end. I just
-                show up, fix the problem, and move to the next one.&rdquo;
-              </p>
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider" style={{ color: "#9CA3AF" }}>
-                &mdash; HVAC contractor, Houston, TX
-              </p>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -770,11 +654,9 @@ function Index() {
   return (
     <>
       <Hero />
-      <SocialProof />
       <Problem />
       <HowItWorks />
       <Features />
-      <ProofSection />
       <PricingPreview />
       <FAQ />
       <LeadFlow />

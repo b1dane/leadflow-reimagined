@@ -1,57 +1,10 @@
-# VeloSys – Multi-Tenant Implementation Notes
+# LeadFlow: what works and what is left
 
-## What was added
+- `src/lib/engine/engine.ts`: missed call and web lead conversations, booking, follow-ups, opt-outs. Rules only, no AI. Run `npm test`.
+- `supabase/migrations/20261230_make_signup_and_leads_work.sql`: fixes sign-up, lead privacy and lead visibility on the live database. Not applied yet.
 
-### 1. Database schema (`supabase/migrations/0001_velosys_multitenant.sql`)
-- `tenants` – businesses
-- `phone_numbers` – Twilio numbers per tenant
-- `leads` – now tenant-scoped + richer fields
-- `messages` – conversation history
-- `sequences` – configurable follow-up templates
-- `appointments`
-- `tenant_members` – for future team support
-- Full RLS policies
-- Industry starter sequences (General, HVAC, Fence, Roofing)
-
-### 2. New server functions (`src/lib/tenants.ts`)
-- `createTenant` – creates business + copies industry sequence
-- `listMyTenants`
-- `getTenant`
-- `updateTenant`
-
-### 3. Updated lead functions (`src/lib/leads.functions.ts`)
-- All operations now require `tenant_id`
-- Statuses expanded: `new | qualifying | follow_up | booked | won | lost | opted_out`
-- Public `captureLead` now takes `tenant_id` instead of `user_id`
-
-## Next steps to run
-
-1. **Run the migration** in Supabase SQL Editor  
-   Copy the contents of `supabase/migrations/0001_velosys_multitenant.sql` and execute it.
-
-2. **Regenerate types** (optional but recommended)  
-   ```bash
-   npx supabase gen types typescript --project-id YOUR_PROJECT > src/integrations/supabase/types.ts
-   ```
-
-3. **Update the dashboard**  
-   - On first login, if the user has no tenants → show a “Create your business” form that calls `createTenant`.
-   - Store the active `tenant_id` in local state or a context.
-   - Pass `tenant_id` to every `listLeads` / `createLead` / etc. call.
-
-4. **Update capture form**  
-   Change `/capture/$userId` → `/capture/$tenantId` (or keep userId and resolve the primary tenant).
-
-5. **Add Twilio + AI layer** (next phase)  
-   Port the recovery engine from Fence-Link once the multi-tenant foundation is solid.
-
-## Industry options currently supported
-- general
-- hvac
-- fence
-- roofing
-- plumbing
-- electrical
-- solar
-- landscaping
-- other
+## Left to build
+1. Run the migration, then build and test sign-up, the capture form and the dashboard.
+2. Connect Twilio: missed-call and incoming-text webhooks (check Twilio's signature), sending, delivery status, and a timer for follow-ups.
+3. Show the conversation and visits on the dashboard. Let owners set their area and open times.
+4. Rewrite the marketing pages to match what the product does. Speed, trial, calendar and response claims are not proven yet.
