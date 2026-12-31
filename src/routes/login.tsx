@@ -8,11 +8,14 @@ export const Route = createFileRoute("/login")({
   component: LoginPage,
   head: () => ({
     meta: [
-      { title: "Sign in — Velo-Sys" },
-      { name: "description", content: "Sign in to your Velo-Sys workspace." },
+      { title: "Sign in — Lone Star Reply" },
+      { name: "description", content: "Sign in to your Lone Star Reply workspace." },
     ],
   }),
 });
+
+// Google sign-in has to be switched on in Supabase first, so the button is hidden until then.
+const GOOGLE_LOGIN = import.meta.env.VITE_GOOGLE_LOGIN === "true";
 
 function LoginPage() {
   const { session, loading } = useAuth();
@@ -78,14 +81,14 @@ function LoginPage() {
       <div className="w-full max-w-md">
         <Link to="/" className="mb-8 flex items-center justify-center gap-2.5 text-[#111827]">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[#111827] font-mono-rule text-xs font-bold text-white">
-            VS
+            LS
           </span>
-          <span className="text-lg font-semibold tracking-tight">Velo-Sys</span>
+          <span className="text-lg font-semibold tracking-tight">Lone Star Reply</span>
         </Link>
 
         <div className="rounded-2xl border border-[#E4E4E7] bg-white p-7 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_12px_28px_rgba(17,24,39,0.05)] sm:p-8">
           <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">
-            {mode === "signin" ? "Sign in to your workspace" : "Create your Velo-Sys account"}
+            {mode === "signin" ? "Sign in to your workspace" : "Create your Lone Star Reply account"}
           </h1>
           <p className="mt-1.5 text-sm text-[#52525B]">
             {mode === "signin"
@@ -93,17 +96,21 @@ function LoginPage() {
               : "Set up your business workspace in under a minute."}
           </p>
 
-          <button type="button" onClick={google} className="btn-secondary mt-6 w-full">
-            <GoogleIcon /> Continue with Google
-          </button>
+          {GOOGLE_LOGIN && (
+            <>
+              <button type="button" onClick={google} className="btn-secondary mt-6 w-full">
+                <GoogleIcon /> Continue with Google
+              </button>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-[#71717A]">
-            <div className="h-px flex-1 bg-[#E4E4E7]" />
-            <span>or</span>
-            <div className="h-px flex-1 bg-[#E4E4E7]" />
-          </div>
+              <div className="my-5 flex items-center gap-3 text-xs text-[#71717A]">
+                <div className="h-px flex-1 bg-[#E4E4E7]" />
+                <span>or</span>
+                <div className="h-px flex-1 bg-[#E4E4E7]" />
+              </div>
+            </>
+          )}
 
-          <form onSubmit={submit} className="space-y-3.5">
+          <form onSubmit={submit} className={GOOGLE_LOGIN ? "space-y-3.5" : "mt-6 space-y-3.5"}>
             <div>
               <label className="font-mono-rule mb-1 block text-xs text-[#52525B]">EMAIL</label>
               <input

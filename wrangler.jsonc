@@ -1,7 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tanstack-start-app",
+  "name": "lonestarreply",
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "src/server.ts",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Checks for due follow-ups every 5 minutes.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true },
+  // Public settings only. SUPABASE_SERVICE_ROLE_KEY and other private keys are
+  // saved as secrets in Cloudflare and must never be added to this file.
+  "vars": {
+    "SUPABASE_URL": "https://tkssicfcpqwoccidunkv.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-Z_QpGfLzBxNrQict7Y05Q_7zuF89-k",
+    "PUBLIC_URL": "https://lonestarreply.byron-dane.workers.dev",
+    "SMS_LIVE": "false"
+  }
 }

@@ -11,7 +11,8 @@ export default defineConfig({
     tailwindcss(),
     tanstackStart(),
     nitro({
-      preset: "vercel",
+      preset: "cloudflare_module",
+      plugins: ["./src/nitro/follow-up-timer.ts"],
     }),
     viteReact(),
   ],

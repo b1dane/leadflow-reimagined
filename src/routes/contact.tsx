@@ -1,18 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Mail, Send } from "lucide-react";
+import { ArrowRight, Send } from "lucide-react";
 import { submitIntake } from "@/lib/leads.functions";
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
   head: () => ({
     meta: [
-      { title: "Contact — Velo-Sys" },
+      { title: "Contact — Lone Star Reply" },
       {
         name: "description",
         content:
-          "Request Velo-Sys onboarding or ask a question about rules-based lead response for your trade business.",
+          "Request Lone Star Reply onboarding or ask a question about rules-based lead response for your trade business.",
       },
     ],
   }),
@@ -38,11 +38,6 @@ function ContactPage() {
       setStatus("ok");
       setForm({ name: "", email: "", phone: "", service: "HVAC", message: "" });
     } catch {
-      const subject = encodeURIComponent(`Velo-Sys onboarding — ${form.service}`);
-      const body = encodeURIComponent(
-        `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nTrade: ${form.service}\n\nNotes:\n${form.message}`,
-      );
-      window.location.href = `mailto:ops@velosys.io?subject=${subject}&body=${body}`;
       setStatus("fallback");
     }
   }
@@ -70,21 +65,6 @@ function ContactPage() {
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <div className="grid gap-10 md:grid-cols-12">
             <div className="space-y-6 md:col-span-5">
-              <div>
-                <h2 className="text-xl font-semibold text-[#111827]">Direct email</h2>
-                <p className="mt-2 text-sm text-[#52525B]">
-                  Prefer email? Write straight to us with your trade, city, and how you currently
-                  handle missed calls.
-                </p>
-                <a
-                  href="mailto:ops@velosys.io"
-                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#1D4ED8] hover:underline"
-                >
-                  <Mail className="h-4 w-4" />
-                  ops@velosys.io
-                </a>
-              </div>
-
               <div className="rounded-xl border border-[#E4E4E7] bg-[#FAF9F6] p-5">
                 <p className="font-mono-rule text-xs font-medium uppercase text-[#71717A]">
                   Already set up?
@@ -198,7 +178,7 @@ function ContactPage() {
               )}
               {status === "fallback" && (
                 <p className="text-center text-xs text-[#1D4ED8]">
-                  Opened your email draft to ops@velosys.io.
+                  That didn&apos;t go through. Please try again in a few minutes.
                 </p>
               )}
             </form>

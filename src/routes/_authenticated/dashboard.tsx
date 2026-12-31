@@ -26,27 +26,28 @@ import { useOrg, OrgProvider } from "@/hooks/use-org";
 import { Onboarding } from "@/components/Onboarding";
 import { EngineSimulator } from "@/components/EngineSimulator";
 import { supabase } from "@/integrations/supabase/client";
+import type { Lead as EngineLead } from "@/lib/engine/engine";
+import { friendlyError } from "@/lib/friendly-error";
 import {
-  receiveText,
-  startLead,
-  tick,
-  type Business,
-  type Lead as EngineLead,
-} from "@/lib/engine/engine";
+  addOpenTime,
+  getSettings,
+  practice,
+  removeOpenTime,
+  saveSettings,
+} from "@/lib/automation.functions";
 import {
   US_TIMEZONES,
   defaultOrgSettings,
-  leadStatusFromStage,
-  loadOrgSettings,
+  formatWindow,
   parseServiceZips,
-  saveOrgSettings,
+  zonedToIso,
   settingsToBusiness,
   type OrgEngineSettings,
 } from "@/lib/org-settings";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
-  head: () => ({ meta: [{ title: "Dashboard — Velo-Sys" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Lone Star Reply" }] }),
 });
 
 const STATUSES = [
@@ -91,11 +92,6 @@ function isEngineLead(val: unknown): val is EngineLead {
   );
 }
 
-function hydrateConversation(lead: any, business: Business): EngineLead | null {
-  if (isEngineLead(lead.conversation)) return lead.conversation;
-  return null;
-}
-
 function DashboardPage() {
   return (
     <OrgProvider>
@@ -120,6 +116,8 @@ function DashboardInner() {
     queryKey: ["leads", orgId],
     queryFn: () => fetchLeads({ data: { org_id: orgId! } }),
     enabled: !!orgId,
+    // Texts arrive on their own, so keep the screen current.
+    refetchInterval: 10_000,
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["leads", orgId] });
@@ -143,20 +141,52 @@ function DashboardInner() {
   const [showForm, setShowForm] = useState(false);
   const [copied, setCopied] = useState(false);
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
-  const [localConvos, setLocalConvos] = useState<Record<string, EngineLead>>({});
   const [replyDraft, setReplyDraft] = useState("");
   const [saveBanner, setSaveBanner] = useState<string | null>(null);
 
-  // Business engine settings (service ZIPs, phone, timezone, open visit slots)
-  const [settings, setSettings] = useState<OrgEngineSettings>(() =>
-    defaultOrgSettings(activeOrg?.name ?? "Your Business"),
-  );
-  const [newSlotLabel, setNewSlotLabel] = useState("");
-
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const loadSettings = useServerFn(getSettings);
+  const storeSettings = useServerFn(saveSettings);
+  const addTime = useServerFn(addOpenTime);
+  const removeTime = useServerFn(removeOpenTime);
+  const runPractice = useServerFn(practice);
+  const settingsQuery = useQuery({
+    queryKey: ["org-settings", orgId],
+    queryFn: () => loadSettings({ data: { org_id: orgId! } }),
+    enabled: !!orgId,
+  });
+  const [settings, setSettings] = useState<OrgEngineSettings>(() => defaultOrgSettings(""));
+  const [newTime, setNewTime] = useState({ date: "", start: "09:00", end: "11:00" });
+  // Fill the form once per business, so a refresh never wipes what's being typed.
+  const [loadedOrg, setLoadedOrg] = useState<string | null>(null);
   useEffect(() => {
-    if (!orgId) return;
-    setSettings(loadOrgSettings(orgId, activeOrg?.name ?? "Your Business"));
-  }, [orgId, activeOrg?.name]);
+    if (!settingsQuery.data || !orgId) return;
+    const fresh = settingsQuery.data;
+    if (loadedOrg !== orgId) {
+      setSettings(fresh);
+      setLoadedOrg(orgId);
+    } else {
+      setSettings((s) => ({ ...s, openTimes: fresh.openTimes, live: fresh.live, textNumber: fresh.textNumber }));
+    }
+  }, [settingsQuery.data, orgId, loadedOrg]);
+
+  /** Runs an action and always shows the reason if it fails. */
+  const attempt = async (run: () => Promise<unknown>): Promise<boolean> => {
+    setProblem(null);
+    setBusy(true);
+    try {
+      await run();
+      return true;
+    } catch (e) {
+      setProblem(friendlyError(e, "That didn't save. Please try again."));
+      return false;
+    } finally {
+      setBusy(false);
+      void invalidate();
+      void settingsQuery.refetch();
+    }
+  };
 
   const business = useMemo(() => settingsToBusiness(settings), [settings]);
 
@@ -182,112 +212,52 @@ function DashboardInner() {
     ? `${typeof window !== "undefined" ? window.location.origin : ""}/capture/${orgId}`
     : "";
 
-  const getConversation = (lead: any): EngineLead | null => {
-    if (localConvos[lead.id]) return localConvos[lead.id];
-    return hydrateConversation(lead, business);
-  };
+  const getConversation = (lead: any): EngineLead | null =>
+    isEngineLead(lead.conversation) ? lead.conversation : null;
 
-  const persistConversation = async (lead: any, nextConvo: EngineLead) => {
-    setLocalConvos((prev) => ({ ...prev, [lead.id]: nextConvo }));
-    const nextStatus = leadStatusFromStage(nextConvo.stage);
-    try {
-      await updateMut.mutateAsync({
-        id: lead.id,
-        patch: {
-          status: nextStatus,
-          conversation: nextConvo as unknown as Record<string, unknown>,
-          next_follow_up_at: nextConvo.nextFollowUpAt
-            ? new Date(nextConvo.nextFollowUpAt).toISOString()
-            : null,
-        },
-      });
-    } catch {
-      // Fallback if DB migration adding conversation jsonb hasn't been applied yet:
-      // still update status and keep full thread visible in local state.
-      try {
-        await updateMut.mutateAsync({ id: lead.id, patch: { status: nextStatus } });
-      } catch {
-        // Keep local conversation visible for demo use.
-      }
-    }
-  };
-
-  const startConversationForLead = async (
-    lead: any,
-    source: "missed_call" | "web_form",
-  ) => {
-    const convo = startLead(
-      business,
-      {
-        source,
-        phone: lead.phone || "(832) 555-0148",
-        name: lead.name || lead.full_name || undefined,
-        need: source === "web_form" ? lead.service || lead.notes || undefined : undefined,
-        consent: source === "missed_call" ? true : lead.sms_consent !== false,
-      },
-      Date.now(),
-    );
-    await persistConversation(lead, convo);
-  };
-
-  const handleSimulateMissedCall = async () => {
-    const phone = `(832) 555-01${Math.floor(10 + Math.random() * 89)}`;
-    const convo = startLead(business, { source: "missed_call", phone }, Date.now());
-    try {
-      const created: any = await createMut.mutateAsync({
-        name: `Missed call ${phone}`,
-        phone,
-        service: "Missed call",
-        status: leadStatusFromStage(convo.stage),
-        source: "missed_call",
-        sms_consent: true,
-        conversation: convo as unknown as Record<string, unknown>,
-        next_follow_up_at: convo.nextFollowUpAt
-          ? new Date(convo.nextFollowUpAt).toISOString()
-          : null,
-      });
-      if (created?.id) {
-        setLocalConvos((prev) => ({ ...prev, [created.id]: convo }));
-        setSelectedLeadId(created.id);
-      }
-    } catch {
-      // Fallback if DB doesn't have source/conversation columns yet
-      const created: any = await createMut.mutateAsync({
-        name: `Missed call ${phone}`,
-        phone,
-        service: "Missed call",
-        status: "contacted",
-      });
-      if (created?.id) {
-        setLocalConvos((prev) => ({ ...prev, [created.id]: convo }));
-        setSelectedLeadId(created.id);
-      }
-    }
-  };
+  const handleSimulateMissedCall = () =>
+    attempt(async () => {
+      const phone = `83255501${Math.floor(10 + Math.random() * 90)}`;
+      const made = await runPractice({ data: { org_id: orgId!, kind: "missed_call", phone } });
+      if (made.lead_id) setSelectedLeadId(made.lead_id);
+    });
 
   const selectedLead = (leads as any[]).find((l) => l.id === selectedLeadId) ?? null;
   const selectedConvo = selectedLead ? getConversation(selectedLead) : null;
 
   const handleSendSimulatedReply = async (rawText: string) => {
-    if (!selectedLead || !selectedConvo || !rawText.trim()) return;
-    const next = receiveText(business, selectedConvo, rawText.trim(), Date.now());
-    setReplyDraft("");
-    await persistConversation(selectedLead, next);
+    if (!selectedLead || !rawText.trim()) return;
+    const sent = await attempt(() =>
+      runPractice({ data: { org_id: orgId!, kind: "text", lead_id: selectedLead.id, body: rawText.trim() } }),
+    );
+    if (sent) setReplyDraft("");
   };
 
-  const handleFollowUpTick = async () => {
-    if (!selectedLead || !selectedConvo || selectedConvo.nextFollowUpAt === null) return;
-    const next = tick(business, selectedConvo, selectedConvo.nextFollowUpAt);
-    await persistConversation(selectedLead, next);
-  };
+  const handleFollowUpTick = () =>
+    selectedLead &&
+    attempt(() => runPractice({ data: { org_id: orgId!, kind: "follow_up", lead_id: selectedLead.id } }));
 
-  const handleSaveSettings = (e: FormEvent) => {
+  const handleSaveSettings = async (e: FormEvent) => {
     e.preventDefault();
-    if (!orgId) return;
-    saveOrgSettings(orgId, settings);
-    setSaveBanner("Saved service area & open visit windows for this workspace.");
+    const { businessName, phone, ownerPhone, onCallPhone, businessHours, missedCallGreeting, afterHoursGreeting, timezone, serviceZipsRaw } = settings;
+    const saved = await attempt(() =>
+      storeSettings({ data: { org_id: orgId!, businessName, phone, ownerPhone, onCallPhone, businessHours, missedCallGreeting, afterHoursGreeting, timezone, serviceZipsRaw } }),
+    );
+    if (!saved) return;
+    setSaveBanner("Settings saved.");
     setTimeout(() => setSaveBanner(null), 3000);
   };
+
+  const handleAddTime = () =>
+    attempt(() =>
+      addTime({
+        data: {
+          org_id: orgId!,
+          startsAt: zonedToIso(newTime.date, newTime.start, settings.timezone),
+          endsAt: zonedToIso(newTime.date, newTime.end, settings.timezone),
+        },
+      }),
+    );
 
   const bookedLeads = (leads as any[]).filter((l) => {
     const c = getConversation(l);
@@ -320,9 +290,9 @@ function DashboardInner() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 text-[#111827]">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#111827] font-mono-rule text-xs font-bold text-white">
-              VS
+              LS
             </span>
-            <span className="text-[15px] font-semibold tracking-tight">Velo-Sys</span>
+            <span className="text-[15px] font-semibold tracking-tight">Lone Star Reply</span>
           </Link>
 
           <div className="flex items-center gap-2.5">
@@ -352,7 +322,7 @@ function DashboardInner() {
               onClick={async () => {
                 await supabase.auth.signOut();
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5] cursor-pointer"
+              className="tap inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" /> Sign out
             </button>
@@ -375,7 +345,7 @@ function DashboardInner() {
             <button
               type="button"
               onClick={handleSimulateMissedCall}
-              disabled={createMut.isPending}
+              disabled={busy || settings.live}
               className="btn-secondary py-2"
             >
               <PhoneMissed className="h-4 w-4 text-[#1D4ED8]" />
@@ -393,6 +363,21 @@ function DashboardInner() {
             </button>
           </div>
         </div>
+
+        <p role="status" className="mt-4 text-sm text-[#52525B]">
+          {settings.live
+            ? `Real texting is on for ${settings.textNumber}.`
+            : "Practice mode: everything runs, but no real texts are sent."}
+        </p>
+        {(problem || settingsQuery.error || createMut.error || updateMut.error || deleteMut.error) && (
+          <p role="alert" className="mt-3 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-sm text-[#991B1B]">
+            {problem ??
+              friendlyError(
+                settingsQuery.error ?? createMut.error ?? updateMut.error ?? deleteMut.error,
+                "Something went wrong. Please try again.",
+              )}
+          </p>
+        )}
 
         {/* KPI Strip */}
         <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -422,7 +407,7 @@ function DashboardInner() {
               href={captureUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5]"
+              className="tap inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5]"
             >
               Open form
             </a>
@@ -433,7 +418,7 @@ function DashboardInner() {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5] cursor-pointer"
+              className="tap inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5] cursor-pointer"
             >
               {copied ? (
                 <>
@@ -547,7 +532,7 @@ function DashboardInner() {
         {tab === "leads" && (
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
             {/* Left: Lead List */}
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5">
               {isLoading ? (
                 <div className="flex items-center justify-center rounded-2xl border border-[#E4E4E7] bg-white py-20">
                   <Loader2 className="h-5 w-5 animate-spin text-[#71717A]" />
@@ -614,7 +599,7 @@ function DashboardInner() {
                                   patch: { status: e.target.value },
                                 })
                               }
-                              className={`font-mono-rule rounded-md border px-2 py-1 text-xs ${
+                              className={`tap font-mono-rule rounded-md border px-2 py-1 text-xs ${
                                 STATUS_STYLES[lead.status] ?? STATUS_STYLES.new
                               }`}
                             >
@@ -632,7 +617,7 @@ function DashboardInner() {
                                   if (selectedLeadId === lead.id) setSelectedLeadId(null);
                                 }
                               }}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#71717A] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
+                              className="tap inline-flex h-7 w-7 items-center justify-center rounded-md text-[#71717A] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
                               aria-label="Delete lead"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -647,7 +632,7 @@ function DashboardInner() {
             </div>
 
             {/* Right: Selected Lead Conversation & Alerts Panel */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               {!selectedLead ? (
                 <div className="rounded-2xl border border-[#E4E4E7] bg-white p-10 text-center text-sm text-[#71717A]">
                   Select a lead on the left to inspect or test its SMS conversation.
@@ -668,35 +653,16 @@ function DashboardInner() {
                       <span className="font-mono-rule rounded border border-[#E4E4E7] bg-white px-2.5 py-1 text-xs text-[#111827]">
                         STAGE: {selectedConvo.stage.toUpperCase()}
                       </span>
-                    ) : (
-                      <div className="flex gap-2">
-                        <button
-                          type="button"
-                          onClick={() => startConversationForLead(selectedLead, "missed_call")}
-                          className="btn-secondary py-1.5 text-xs"
-                        >
-                          Start missed-call text
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => startConversationForLead(selectedLead, "web_form")}
-                          className="btn-primary py-1.5 text-xs"
-                        >
-                          Start web-lead text
-                        </button>
-                      </div>
-                    )}
+                    ) : null}
                   </div>
 
                   {!selectedConvo ? (
                     <div className="p-8 text-center">
                       <p className="text-sm font-medium text-[#111827]">
-                        No SMS conversation started for this lead yet.
+                        No text conversation with this lead.
                       </p>
                       <p className="mx-auto mt-1.5 max-w-sm text-xs text-[#52525B]">
-                        Click <strong>Start missed-call text</strong> or{" "}
-                        <strong>Start web-lead text</strong> above to run Velo-Sys&apos;s rules
-                        engine using your configured ZIP codes and open times.
+                        Conversations start when a customer calls, texts or agrees to texts on your form.
                       </p>
                       {selectedLead.notes && (
                         <div className="mx-auto mt-5 max-w-md rounded-lg border border-[#E4E4E7] bg-[#FAF9F6] p-3 text-left text-xs text-[#52525B]">
@@ -734,21 +700,22 @@ function DashboardInner() {
                         )}
                       </div>
 
-                      {/* Simulate Customer Reply Bar */}
+                      {/* Practice reply bar */}
+                      {!settings.live && (
                       <div className="border-t border-[#E4E4E7] bg-[#FAF9F6] px-4 py-2.5">
                         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                           <span className="font-mono-rule text-[#71717A]">
-                            SIMULATE CUSTOMER REPLY:
+                            PRACTICE: REPLY AS THE CUSTOMER
                           </span>
                           <button
                             type="button"
                             onClick={handleFollowUpTick}
-                            disabled={selectedConvo.nextFollowUpAt === null}
-                            className="font-mono-rule inline-flex items-center gap-1 text-[#1D4ED8] hover:underline disabled:text-[#A1A1AA] cursor-pointer disabled:cursor-not-allowed"
+                            disabled={busy || selectedConvo.nextFollowUpAt === null}
+                            className="tap font-mono-rule inline-flex items-center gap-1 text-[#1D4ED8] hover:underline disabled:text-[#A1A1AA] cursor-pointer disabled:cursor-not-allowed"
                           >
                             <Clock className="h-3 w-3" />
                             {selectedConvo.nextFollowUpAt !== null
-                              ? "Fire next follow-up"
+                              ? "Skip to next follow-up"
                               : "No follow-up pending"}
                           </button>
                         </div>
@@ -766,12 +733,13 @@ function DashboardInner() {
                             placeholder="Type incoming customer SMS (e.g. 'AC broke today', '77002', '1', 'I smell gas', 'STOP')..."
                             className="min-w-0 flex-1 rounded-lg border border-[#D4D4D8] bg-white px-3 py-2 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
                           />
-                          <button type="submit" className="btn-primary py-2">
+                          <button type="submit" disabled={busy} className="btn-primary py-2">
                             <Send className="h-3.5 w-3.5" />
                             Send
                           </button>
                         </form>
                       </div>
+                      )}
 
                       {/* Alerts + Captured Summary */}
                       <div className="grid gap-4 border-t border-[#E4E4E7] bg-[#F4F4F5] p-4 sm:grid-cols-2">
@@ -863,7 +831,7 @@ function DashboardInner() {
                             setSelectedLeadId(lead.id);
                             setTab("leads");
                           }}
-                          className="font-mono-rule text-xs text-[#1D4ED8] hover:underline cursor-pointer"
+                          className="tap font-mono-rule text-xs text-[#1D4ED8] hover:underline cursor-pointer"
                         >
                           Open thread &rarr;
                         </button>
@@ -899,14 +867,14 @@ function DashboardInner() {
           <div className="mt-6 grid gap-8 lg:grid-cols-12">
             <form
               onSubmit={handleSaveSettings}
-              className="space-y-5 rounded-2xl border border-[#E4E4E7] bg-white p-6 lg:col-span-5"
+              className="min-w-0 space-y-5 rounded-2xl border border-[#E4E4E7] bg-white p-6 lg:col-span-5"
             >
               <div>
                 <h2 className="text-lg font-semibold text-[#111827]">
                   Service area &amp; open visit windows
                 </h2>
                 <p className="mt-1 text-xs text-[#52525B]">
-                  These exact values drive Velo-Sys&apos;s ZIP area check, quiet hours (8 a.m.–8
+                  These exact values drive Lone Star Reply&apos;s ZIP area check, quiet hours (8 a.m.–8
                   p.m.), and open booking slots.
                 </p>
               </div>
@@ -953,6 +921,49 @@ function DashboardInner() {
               </div>
 
               <div>
+                <label htmlFor="owner-phone" className="font-mono-rule mb-1 block text-xs text-[#52525B]">
+                  YOUR OWN PHONE (CALLS RING HERE FIRST)
+                </label>
+                <input
+                  id="owner-phone"
+                  type="tel"
+                  value={settings.ownerPhone}
+                  onChange={(e) => setSettings({ ...settings, ownerPhone: e.target.value })}
+                  className="w-full rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] px-3 py-2 text-sm focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
+                />
+                <p className="mt-1 text-xs text-[#71717A]">
+                  Bookings, emergencies and &quot;please call me&quot; alerts are texted here too.
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="on-call-phone" className="font-mono-rule mb-1 block text-xs text-[#52525B]">AFTER-HOURS ON-CALL PHONE (OPTIONAL)</label>
+                <input id="on-call-phone" type="tel" value={settings.onCallPhone}
+                  onChange={e => setSettings({ ...settings, onCallPhone: e.target.value })}
+                  className="w-full rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] px-3 py-2 text-sm focus:border-[#1D4ED8] focus:bg-white focus:outline-none" />
+                <p className="mt-1 text-xs text-[#71717A]">If blank, closed-hours calls go directly to the answering menu. The owner still gets lead alerts when live messaging is enabled.</p>
+              </div>
+              <fieldset className="space-y-2">
+                <legend className="font-semibold text-sm">Business hours</legend>
+                <p className="text-xs text-[#52525B]">Set hours in your selected time zone. Overnight shifts must be split into two days. Scheduled follow-ups still run only 8 a.m.–8 p.m.</p>
+                {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day, i) => {
+                  const value = settings.businessHours[i];
+                  const update = (patch: Partial<typeof value>) => setSettings({ ...settings, businessHours: settings.businessHours.map((d, j) => j === i ? { ...d, ...patch } : d) });
+                  return <div key={day} className="rounded-lg border border-[#E4E4E7] p-2">
+                    <div className="flex items-center justify-between gap-2"><label htmlFor={`hours-${i}`} className="text-sm font-medium">{day}</label><select id={`hours-${i}`} className="rounded border bg-white p-2 text-sm" value={value.mode} onChange={e => update({mode: e.target.value as typeof value.mode})}><option value="all_day">Open 24h</option><option value="hours">Set hours</option><option value="closed">Closed</option></select></div>
+                    {value.mode === "hours" && <div className="mt-2 grid grid-cols-2 gap-2"><label className="min-w-0 text-xs">Opens<input aria-label={`${day} opens`} type="time" className="block w-full rounded border p-2" value={value.start} onChange={e => update({start:e.target.value})}/></label><label className="min-w-0 text-xs">Closes<input aria-label={`${day} closes`} type="time" className="block w-full rounded border p-2" value={value.end} onChange={e => update({end:e.target.value})}/></label></div>}
+                  </div>;
+                })}
+              </fieldset>
+              <fieldset className="space-y-3">
+                <legend className="text-sm font-semibold">Missed-call text greetings</legend>
+                <p className="text-xs text-[#71717A]">The normal flow always includes business identification, the intake question, and STOP opt-out wording. Only edit the greeting.</p>
+                <label className="block text-xs font-medium">During open hours<textarea className="mt-1 block w-full rounded border p-2 text-sm" maxLength={160} rows={2} value={settings.missedCallGreeting} placeholder="Sorry we missed your call." onChange={e => setSettings({...settings,missedCallGreeting:e.target.value})}/></label>
+                <label className="block text-xs font-medium">After hours<textarea className="mt-1 block w-full rounded border p-2 text-sm" maxLength={160} rows={2} value={settings.afterHoursGreeting} placeholder="Sorry we missed your call." onChange={e => setSettings({...settings,afterHoursGreeting:e.target.value})}/></label>
+                <div className="rounded-lg bg-[#F4F4F5] p-3 text-sm text-[#52525B]"><strong>After-hours example:</strong> Hi, this is {settings.businessName || "Your Business"}. {settings.afterHoursGreeting || "Sorry we missed your call."} What do you need help with? Reply STOP to opt out.</div>
+              </fieldset>
+
+              <div>
                 <label className="font-mono-rule mb-1 block text-xs text-[#52525B]">
                   SERVICE ZIP CODES (LEAVE BLANK TO ACCEPT ALL)
                 </label>
@@ -970,59 +981,48 @@ function DashboardInner() {
               </div>
 
               <div>
-                <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
-                  OPEN VISIT WINDOWS ({settings.slotLabels.length})
-                </label>
-                <div className="space-y-2">
-                  {settings.slotLabels.map((slot, idx) => (
-                    <div key={`${slot}-${idx}`} className="flex items-center gap-2">
-                      <input
-                        value={slot}
-                        onChange={(e) => {
-                          const next = [...settings.slotLabels];
-                          next[idx] = e.target.value;
-                          setSettings({ ...settings, slotLabels: next });
-                        }}
-                        className="min-w-0 flex-1 rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] px-3 py-1.5 text-sm focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
-                      />
+                <p className="font-mono-rule mb-1.5 text-xs text-[#52525B]">
+                  OPEN VISIT TIMES ({settings.openTimes.length})
+                </p>
+                <ul className="space-y-2">
+                  {settings.openTimes.map((t) => (
+                    <li key={t.id} className="flex items-center justify-between gap-2 text-sm text-[#111827]">
+                      {formatWindow(t.startsAt, t.endsAt, settings.timezone)}
                       <button
                         type="button"
-                        onClick={() =>
-                          setSettings({
-                            ...settings,
-                            slotLabels: settings.slotLabels.filter((_, i) => i !== idx),
-                          })
-                        }
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E4E7] text-[#71717A] hover:border-[#FECACA] hover:text-[#DC2626] cursor-pointer"
-                        aria-label="Remove slot"
+                        disabled={busy}
+                        onClick={() => attempt(() => removeTime({ data: { org_id: orgId!, id: t.id } }))}
+                        className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[#E4E4E7] text-[#71717A] hover:text-[#DC2626]"
+                        aria-label={`Remove ${formatWindow(t.startsAt, t.endsAt, settings.timezone)}`}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
-                    </div>
+                    </li>
                   ))}
+                </ul>
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  {([["date", "Date", "date"], ["start", "From", "time"], ["end", "To", "time"]] as const).map(
+                    ([key, label, type]) => (
+                      <label key={key} className={`text-xs text-[#52525B] ${key === "date" ? "col-span-2" : ""}`}>
+                        {label}
+                        <input
+                          type={type}
+                          value={newTime[key]}
+                          onChange={(e) => setNewTime({ ...newTime, [key]: e.target.value })}
+                          className="mt-1 min-h-11 w-full rounded-lg border border-[#D4D4D8] bg-white px-3 text-base text-[#111827]"
+                        />
+                      </label>
+                    ),
+                  )}
                 </div>
-                <div className="mt-2.5 flex gap-2">
-                  <input
-                    value={newSlotLabel}
-                    onChange={(e) => setNewSlotLabel(e.target.value)}
-                    placeholder="Add window (e.g. Fri 10:00 AM–12:00 PM)"
-                    className="min-w-0 flex-1 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-sm focus:border-[#1D4ED8] focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!newSlotLabel.trim()) return;
-                      setSettings({
-                        ...settings,
-                        slotLabels: [...settings.slotLabels, newSlotLabel.trim()],
-                      });
-                      setNewSlotLabel("");
-                    }}
-                    className="btn-secondary py-1.5 text-xs"
-                  >
-                    Add
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  disabled={busy || !newTime.date}
+                  onClick={handleAddTime}
+                  className="btn-secondary mt-2 w-full"
+                >
+                  Add this time
+                </button>
               </div>
 
               {saveBanner && (
@@ -1031,12 +1031,12 @@ function DashboardInner() {
                 </p>
               )}
 
-              <button type="submit" className="btn-primary w-full">
+              <button type="submit" disabled={busy || !settingsQuery.data} className="btn-primary w-full">
                 Save settings
               </button>
             </form>
 
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <div className="mb-3">
                 <p className="font-mono-rule text-xs uppercase text-[#1D4ED8]">
                   Live preview with your settings
@@ -1047,7 +1047,7 @@ function DashboardInner() {
               </div>
               <EngineSimulator
                 business={business}
-                caption="Live simulator using your workspace settings above — powered by src/lib/engine/engine.ts."
+                caption="A preview using the settings on this page. Nothing is saved or sent."
               />
             </div>
           </div>

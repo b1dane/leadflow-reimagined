@@ -5,11 +5,11 @@ export const Route = createFileRoute("/faq")({
   component: FAQPage,
   head: () => ({
     meta: [
-      { title: "FAQ — Velo-Sys | Straight Answers for Contractors" },
+      { title: "FAQ — Lone Star Reply | Straight Answers for Contractors" },
       {
         name: "description",
         content:
-          "Plain-English answers about Velo-Sys rules-based SMS lead response, safety handoffs, quiet hours, STOP opt-outs, and pricing.",
+          "Plain-English answers about Lone Star Reply rules-based SMS lead response, safety handoffs, quiet hours, STOP opt-outs, and pricing.",
       },
     ],
   }),
@@ -17,19 +17,19 @@ export const Route = createFileRoute("/faq")({
 
 const FAQ_CATEGORIES = [
   {
-    category: "How Velo-Sys Works",
+    category: "How Lone Star Reply Works",
     questions: [
       {
-        q: "Does Velo-Sys use AI to write texts to my customers?",
-        a: "No. Velo-Sys uses plain deterministic rules — never an AI model improvising promises or inventing quotes. Every response follows a short, tested script you can try live right on the home page.",
+        q: "Does Lone Star Reply use AI to write texts to my customers?",
+        a: "No. Lone Star Reply uses plain deterministic rules — never an AI model improvising promises or inventing quotes. Every response follows a short, tested script you can try live right on the home page.",
       },
       {
-        q: "Who is Velo-Sys built for?",
+        q: "Who is Lone Star Reply built for?",
         a: "Local home-service trades that miss calls while working on job sites: HVAC, plumbing, electrical, roofing, fencing, landscaping, and similar field-service businesses.",
       },
       {
         q: "What if a customer asks how much a job costs?",
-        a: "Velo-Sys never quotes a number. It replies that pricing depends on the job and your technician will go over it before any work starts, then returns to collecting the booking details.",
+        a: "Lone Star Reply never quotes a number. It replies that pricing depends on the job and your technician will go over it before any work starts, then returns to collecting the booking details.",
       },
       {
         q: "What if a customer mentions a gas leak, smoke, or sparking outlet?",
@@ -42,7 +42,7 @@ const FAQ_CATEGORIES = [
     questions: [
       {
         q: "What happens if a web lead doesn't agree to texts?",
-        a: "If a homeowner submits your hosted /capture form without checking the SMS consent box, Velo-Sys sends zero texts and flags an alert for you to call them instead.",
+        a: "If a homeowner submits your hosted /capture form without checking the SMS consent box, Lone Star Reply sends zero texts and flags an alert for you to call them instead.",
       },
       {
         q: "How are STOP and START handled?",
@@ -50,7 +50,7 @@ const FAQ_CATEGORIES = [
       },
       {
         q: "Does it text customers late at night?",
-        a: "No. Automated follow-ups (24h, 72h, 168h) only go out between 8:00 a.m. and 8:00 p.m. in your business time zone. After three unanswered check-ins, Velo-Sys stops texting permanently.",
+        a: "Once phone and SMS setup are live, after-hours missed calls and eligible incoming texts can receive replies right away. Scheduled follow-ups only go out between 8:00 a.m. and 8:00 p.m. in your business time zone and stop after three unanswered check-ins.",
       },
     ],
   },
@@ -58,11 +58,11 @@ const FAQ_CATEGORIES = [
     category: "Setup, Pipeline & Pricing",
     questions: [
       {
-        q: "What do I get inside the Velo-Sys workspace?",
+        q: "What do I get inside the Lone Star Reply workspace?",
         a: "You get a multi-tenant owner dashboard showing your leads, SMS conversations, owner alerts, and booked visits — plus a hosted /capture form link with SMS consent and controls to configure your service ZIP codes and open time windows.",
       },
       {
-        q: "How much does Velo-Sys cost?",
+        q: "How much does Lone Star Reply cost?",
         a: "$200/month flat, month-to-month, with no per-seat fees and no long-term contracts. You can cancel anytime.",
       },
       {
@@ -86,7 +86,7 @@ function FAQPage() {
               Frequently asked questions.
             </h1>
             <p className="mt-4 text-base leading-relaxed text-[#52525B]">
-              Plain-English answers about how Velo-Sys works today. If you don&apos;t see your
+              Plain-English answers about how Lone Star Reply works today. If you don&apos;t see your
               question here, reach out directly.
             </p>
           </div>
@@ -132,9 +132,6 @@ function FAQPage() {
               Contact us
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <a href="mailto:ops@velosys.io" className="btn-secondary">
-              Email ops@velosys.io
-            </a>
           </div>
         </div>
       </section>

@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Building2 } from "lucide-react";
 import { createOrganization } from "@/lib/organizations";
 import { useOrg } from "@/hooks/use-org";
+import { friendlyError } from "@/lib/friendly-error";
 
 export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const create = useServerFn(createOrganization);
@@ -20,7 +21,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       onComplete?.();
     },
     onError: (e) => {
-      setError(e instanceof Error ? e.message : "Could not create business");
+      setError(friendlyError(e, "Could not create business"));
     },
   });
 
@@ -39,13 +40,13 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
           <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#111827] font-mono-rule text-sm font-bold text-white">
-            VS
+            LS
           </span>
           <h1 className="mt-4 text-2xl font-semibold tracking-tight text-[#111827]">
             Set up your business
           </h1>
           <p className="mt-1.5 text-sm text-[#52525B]">
-            Create your Velo-Sys workspace. You can set your service ZIPs and open times next.
+            Create your Lone Star Reply workspace. You can set your service ZIPs and open times next.
           </p>
         </div>
 
@@ -63,7 +64,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Lone Star HVAC"
+                placeholder="e.g. Bayou City HVAC"
                 className="w-full rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] py-2.5 pl-10 pr-3 text-sm text-[#111827] focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
               />
             </div>

@@ -3,7 +3,11 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const createOrgSchema = z.object({
-  name: z.string().trim().min(2).max(120),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Business name must be at least 2 characters.")
+    .max(120, "Keep the business name under 120 characters."),
 });
 
 /**
@@ -15,12 +19,12 @@ export const createOrganization = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // One database function creates the business and its owner together.
     const { data: org, error } = await context.supabase.rpc(
-      "create_organization" as never,
-      { p_name: data.name } as never,
+      "create_organization",
+      { p_name: data.name },
     );
 
     if (error) throw new Error(error.message);
-    return org as unknown as { id: string; name: string };
+    return org;
   });
 
 /**

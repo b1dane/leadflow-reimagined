@@ -2,11 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { Loader2, Check } from "lucide-react";
+import { friendlyError } from "@/lib/friendly-error";
 import { captureLead } from "@/lib/leads.functions";
 
 export const Route = createFileRoute("/capture/$orgId")({
   component: CapturePage,
-  head: () => ({ meta: [{ title: "Request service — Velo-Sys" }] }),
+  head: () => ({ meta: [{ title: "Request service — Lone Star Reply" }] }),
 });
 
 function CapturePage() {
@@ -42,7 +43,7 @@ function CapturePage() {
       });
       setDone(true);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Could not submit");
+      setErr(friendlyError(e, "Could not send your request. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -53,7 +54,7 @@ function CapturePage() {
       <div className="w-full max-w-lg">
         <div className="mb-6 flex items-center justify-center gap-2.5">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-[#111827] font-mono-rule text-xs font-bold text-white">
-            VS
+            LS
           </span>
           <span className="text-base font-semibold tracking-tight text-[#111827]">
             Service request

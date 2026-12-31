@@ -5,7 +5,7 @@ export const Route = createFileRoute("/pricing")({
   component: PricingPage,
   head: () => ({
     meta: [
-      { title: "Pricing — Velo-Sys | $200/month, One Flat Plan" },
+      { title: "Pricing — Lone Star Reply | $200/month, One Flat Plan" },
       {
         name: "description",
         content:
@@ -33,7 +33,7 @@ const PRICING_FAQS = [
   },
   {
     q: "Am I locked into a contract?",
-    a: "No. Velo-Sys is month-to-month and you can cancel anytime without penalty.",
+    a: "No. Lone Star Reply is month-to-month and you can cancel anytime without penalty.",
   },
   {
     q: "How does onboarding and phone setup work?",

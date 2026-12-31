@@ -29,7 +29,7 @@ function NotFoundComponent() {
         </p>
         <div className="mt-6">
           <Link to="/" className="btn-primary">
-            Back to Velo-Sys
+            Back to Lone Star Reply
           </Link>
         </div>
       </div>
@@ -78,14 +78,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Velo-Sys — Rules-Based Lead Response for Local Trades" },
+      { title: "Lone Star Reply — Rules-Based Lead Response for Local Trades" },
       {
         name: "description",
         content:
           "Rules-only SMS lead response, service-area ZIP checks, open slot booking, and emergency handoffs for local home-service trades.",
       },
-      { name: "author", content: "Velo-Sys" },
-      { property: "og:title", content: "Velo-Sys — Lead Response for Local Trades" },
+      { name: "author", content: "Lone Star Reply" },
+      { property: "og:title", content: "Lone Star Reply — Lead Response for Local Trades" },
       {
         property: "og:description",
         content:
@@ -138,16 +138,10 @@ function Nav() {
   const location = useLocation();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E4E4E7] bg-[#FAF9F6]/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="lsr-public-nav sticky top-0 z-40 border-b border-[#e3ded3] bg-[#f9f6ef]/95 backdrop-blur">
+      <div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
         <Link to="/" className="flex items-center gap-2.5 text-[#111827] no-underline">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#111827] font-mono-rule text-xs font-bold text-white">
-            VS
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight">Velo-Sys</span>
-          <span className="hidden border-l border-[#E4E4E7] pl-2.5 font-mono-rule text-xs text-[#71717A] sm:inline-block">
-            For local trades
-          </span>
+          <span className="lsr-wordmark">Lone Star<span> Reply.</span></span>
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm md:flex">
@@ -180,7 +174,7 @@ function Nav() {
           </Link>
           <Link
             to="/contact"
-            className="hidden items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] sm:inline-flex"
+            className="lsr-nav-cta inline-flex items-center justify-center rounded-lg bg-[#d95b35] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#b54121] sm:px-4"
           >
             Request access
           </Link>
@@ -245,10 +239,7 @@ function Footer() {
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <Link to="/" className="flex items-center gap-2.5 text-[#111827]">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#111827] font-mono-rule text-xs font-bold text-white">
-                VS
-              </span>
-              <span className="text-[15px] font-semibold tracking-tight">Velo-Sys</span>
+              <span className="lsr-wordmark">Lone Star<span> Reply.</span></span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#52525B]">
               Rules-based missed-call text-back, web lead intake, service-area checks, and owner
@@ -290,19 +281,14 @@ function Footer() {
                 </Link>
               </li>
               <li>
-                <a
-                  href="mailto:ops@velosys.io"
-                  className="text-[#1D4ED8] transition-colors hover:underline"
-                >
-                  ops@velosys.io
-                </a>
+                <Link to="/contact" className="text-[#1D4ED8] transition-colors hover:underline">Contact us</Link>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-[#E4E4E7] pt-6 text-xs text-[#71717A] sm:flex-row">
-          <p>&copy; 2026 Velo-Sys &middot; Rules-based lead response for local trades</p>
+          <p>&copy; 2026 Lone Star Reply &middot; Rules-based lead response for local trades</p>
           <p className="font-mono-rule">Plain rules &middot; No AI guesswork</p>
         </div>
       </div>

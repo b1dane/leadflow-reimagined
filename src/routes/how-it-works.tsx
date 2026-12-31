@@ -6,11 +6,11 @@ export const Route = createFileRoute("/how-it-works")({
   component: HowItWorksPage,
   head: () => ({
     meta: [
-      { title: "How It Works — Velo-Sys" },
+      { title: "How It Works — Lone Star Reply" },
       {
         name: "description",
         content:
-          "See the exact deterministic decision tree Velo-Sys uses to handle missed calls, web requests, ZIP filtering, quiet-hours follow-ups, and safety handoffs.",
+          "See the exact deterministic decision tree Lone Star Reply uses to handle missed calls, web requests, ZIP filtering, quiet-hours follow-ups, and safety handoffs.",
       },
     ],
   }),
@@ -20,7 +20,7 @@ const STEPS = [
   {
     code: "01 / TRIGGER",
     title: "A missed call or web form starts the thread",
-    desc: "When you can't pick up on a job — or a homeowner submits your hosted /capture form with SMS consent checked — Velo-Sys sends one clear opening text introducing your business with STOP opt-out instructions.",
+    desc: "When you can't pick up on a job — or a homeowner submits your hosted /capture form with SMS consent checked — Lone Star Reply sends one clear opening text introducing your business with STOP opt-out instructions.",
     points: [
       "Web forms without checked SMS consent send zero texts and alert you to call instead",
       "Skips questions the customer already answered in their first message",
@@ -30,7 +30,7 @@ const STEPS = [
   {
     code: "02 / QUALIFY",
     title: "Collects need, urgency, and checks your service ZIPs",
-    desc: "Velo-Sys asks only what is missing: what they need help with, whether it's urgent, and the 5-digit ZIP code. Outside-area ZIPs get a polite close so you don't waste drive time.",
+    desc: "Lone Star Reply asks only what is missing: what they need help with, whether it's urgent, and the 5-digit ZIP code. Outside-area ZIPs get a polite close so you don't waste drive time.",
     points: [
       "Detects urgent phrasing ('today', 'ASAP', 'can't wait') automatically",
       "Defers all pricing questions to your technician on site — never invents a quote",
@@ -40,7 +40,7 @@ const STEPS = [
   {
     code: "03 / BOOK OR HAND OFF",
     title: "Holds an open visit window or hands straight to you",
-    desc: "Once in your service area, the homeowner picks one of your configured open time slots and provides their name and street address. If none work — or they ask for a person — Velo-Sys stops texting and alerts you.",
+    desc: "Once in your service area, the homeowner picks one of your configured open time slots and provides their name and street address. If none work — or they ask for a person — Lone Star Reply stops texting and alerts you.",
     points: [
       "Booked visits and captured details appear inside your owner dashboard",
       "Up to three follow-ups (24h, 72h, 168h) strictly between 8 a.m. and 8 p.m. local time",
@@ -62,7 +62,7 @@ function HowItWorksPage() {
               Every message follows a clear rule, start to finish.
             </h1>
             <p className="mt-4 text-base leading-relaxed text-[#52525B]">
-              No black-box AI improvising with your customers. Here is the exact flow Velo-Sys runs
+              No black-box AI improvising with your customers. Here is the exact flow Lone Star Reply runs
               from first inquiry to booked visit or owner handoff.
             </p>
           </div>
@@ -110,7 +110,7 @@ function HowItWorksPage() {
               Try every edge case yourself.
             </h2>
             <p className="mt-2 text-sm text-[#52525B]">
-              Type your own replies or use the quick buttons below to see how Velo-Sys handles
+              Type your own replies or use the quick buttons below to see how Lone Star Reply handles
               emergencies, price questions, out-of-area ZIPs, opt-outs, and follow-up timers.
             </p>
           </div>
@@ -121,7 +121,7 @@ function HowItWorksPage() {
       <section className="bg-white">
         <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 md:py-20">
           <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#111827]">
-            Ready to test Velo-Sys with your own ZIPs and open times?
+            Ready to test Lone Star Reply with your own ZIPs and open times?
           </h2>
           <p className="mx-auto mt-3 max-w-md text-sm text-[#52525B]">
             Create an account to set up your business workspace, or reach out and we&apos;ll walk
