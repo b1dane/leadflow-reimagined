@@ -50,7 +50,7 @@ const FAQ_CATEGORIES = [
       },
       {
         q: "Does it text customers late at night?",
-        a: "No. Automated follow-ups (24h, 72h, 168h) only go out between 8:00 a.m. and 8:00 p.m. in your business time zone. After three unanswered check-ins, Lone Star Reply stops texting permanently.",
+        a: "Once phone and SMS setup are live, after-hours missed calls and eligible incoming texts can receive replies right away. Scheduled follow-ups only go out between 8:00 a.m. and 8:00 p.m. in your business time zone and stop after three unanswered check-ins.",
       },
     ],
   },

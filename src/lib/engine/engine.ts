@@ -23,7 +23,7 @@ export type Alert = { kind: "new" | "booked" | "urgent" | "handoff" | "quiet"; t
 export type Lead = {
   phone: string;
   name: string | null;
-  source: "missed_call" | "web_form" | "text";
+  source: "missed_call" | "web_form" | "text" | "voice_call";
   stage: Stage;
   need: string | null;
   when: string | null;
@@ -123,6 +123,11 @@ export function startLead(
     need: e.need?.trim() || null, when: null, zip: null, slot: null, address: null,
     misses: 0, followUpStep: 0, nextFollowUpAt: null, messages: [], alerts: [],
   };
+  if (e.source === "voice_call") {
+    // A callback request is not consent to automated texts.
+    l.stage = "no_consent";
+    return l;
+  }
   if (e.source === "web_form" && !e.consent) {
     l.stage = "no_consent";
     alertOwner(l, "new", `${who(l)} filled in your form but didn't agree to texts. Please call them.`, now);
@@ -130,13 +135,13 @@ export function startLead(
   }
   const first = l.name ? ` ${l.name.split(/\s+/)[0]}` : "";
   if (e.source === "missed_call") {
-    alertOwner(l, "new", `Missed call from ${l.phone}. We texted them back.`, now);
+    alertOwner(l, "new", `Missed call from ${l.phone}. Check the lead inbox.`, now);
     say(l, `Hi${first}, this is ${b.name}. Sorry we missed your call. ${question(b, l)} Reply STOP to opt out.`, now);
   } else if (e.source === "text") {
     alertOwner(l, "new", `New text from ${l.phone}.`, now);
     return l;
   } else {
-    alertOwner(l, "new", `New web request from ${who(l)}. We texted them.`, now);
+    alertOwner(l, "new", `New web request from ${who(l)}. Check the lead inbox.`, now);
     if (l.need && SOON.test(l.need)) l.when = "Urgent";
     l.stage = !l.need ? "need" : !l.when ? "when" : "zip";
     say(l, `Hi${first}, this is ${b.name}. Thanks for your request. ${question(b, l)} Reply STOP to opt out.`, now);

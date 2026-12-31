@@ -58,8 +58,8 @@ test("a repeated event is handled once", async () => {
   assert.equal(w.leads.length, 1); assert.equal(to(A).length, 2);
 });
 test("calling again doesn't restart the conversation", async () => {
-  const { w, d, say } = world(); await onMissedCall(d, { id: "c1", from: A, to: ME }); await say(A, "AC is out");
-  await onMissedCall(d, { id: "c2", from: A, to: ME }); assert.equal(w.leads.length, 1); assert.equal(w.sent.length, 2);
+  const { w, d, say, to } = world(); await onMissedCall(d, { id: "c1", from: A, to: ME }); await say(A, "AC is out");
+  await onMissedCall(d, { id: "c2", from: A, to: ME }); assert.equal(w.leads.length, 1); assert.equal(to(A).length, 2); assert.equal(to(OWNER).length, 1);
 });
 test("two customers can't book the same time", async () => {
   const { w, say, to } = world();
@@ -155,4 +155,112 @@ test("timer needs its password, and other pages pass through", async () => {
 });
 test("Twilio errors are reported plainly", async () => {
   const s = twilioSender("AC", "t", (async () => Response.json({ code: 21610, message: "unsubscribed" }, { status: 400 })) as never); await assert.rejects(s.send(ME, A, "x"), /21610/);
+});
+
+test("after-hours missed call starts exactly one customer reply and alerts the owner", async () => {
+  const { w, d, to } = world();
+  w.now = Date.parse("2027-01-06T04:00:00Z"); // 10 p.m. Houston
+  const e = { id: "night-call", from: A, to: ME };
+  await onMissedCall(d, e);
+  await onMissedCall(d, e);
+  assert.equal(to(A).length, 1);
+  assert.equal(to(OWNER).length, 1);
+  assert.match(to(OWNER)[0], /Missed call/);
+  assert.doesNotMatch(to(OWNER)[0], /we texted them/i);
+});
+
+test("consented and non-consented web leads notify the owner without texting the non-consented lead", async () => {
+  const { d, to } = world();
+  await webLead(d, "o1", { phone: A, name: "Dana", consent: false });
+  assert.equal(to(A).length, 0);
+  assert.equal(to(OWNER).length, 1);
+  assert.match(to(OWNER)[0], /didn't agree to texts/i);
+  await webLead(d, "o1", { phone: B, name: "Casey", consent: true });
+  assert.equal(to(B).length, 1);
+  assert.equal(to(OWNER).length, 2);
+});
+
+test("a new direct inbound text notifies the owner once", async () => {
+  const { d, to } = world();
+  await onText(d, { id: "new-sms", from: A, to: ME, body: "AC out" });
+  await onText(d, { id: "new-sms", from: A, to: ME, body: "AC out" });
+  assert.equal(to(OWNER).length, 1);
+  assert.match(to(OWNER)[0], /New text/);
+});
+
+test("forwarding requires the human to press one before bridging", async () => {
+  const { d } = world();
+  const first = await (await handleAutomation(post("/api/twilio/voice", { From: A, To: ME, CallSid: "Cscreen" }), env, () => d))!.text();
+  assert.match(first, /<Number url="\/api\/twilio\/voice-screen"/);
+  const screen = await (await handleAutomation(post("/api/twilio/voice-screen", { From: A, To: OWNER, CallSid: "child" }), env, () => d))!.text();
+  assert.match(screen, /<Gather[^>]*numDigits="1"/);
+  assert.match(screen, /Press 1/);
+  const accepted = await (await handleAutomation(post("/api/twilio/voice-screen-done", { From: A, To: OWNER, CallSid: "child", Digits: "1" }), env, () => d))!.text();
+  assert.doesNotMatch(accepted, /<Hangup/);
+  const declined = await (await handleAutomation(post("/api/twilio/voice-screen-done", { From: A, To: OWNER, CallSid: "child" }), env, () => d))!.text();
+  assert.match(declined, /<Hangup/);
+});
+
+test("voicemail completed without bridging still gets text-back and a voice answer", async () => {
+  const { w, d, to } = world();
+  const form = { From: A, To: ME, CallSid: "Cvoice", DialCallStatus: "completed", DialBridged: "false" };
+  const result = await (await handleAutomation(post("/api/twilio/voice-done", form), env, () => d))!.text();
+  assert.equal(to(A).length, 1);
+  assert.equal(w.leads.length, 1);
+  assert.match(result, /<Gather[^>]*action="\/api\/twilio\/voice-menu"/);
+  assert.match(result, /callback/i);
+  await handleAutomation(post("/api/twilio/voice-done", form), env, () => d);
+  assert.equal(to(A).length, 1);
+});
+
+test("a genuinely bridged call does not trigger the missed-call flow", async () => {
+  const { w, d, to } = world();
+  await handleAutomation(post("/api/twilio/voice-done", { From: A, To: ME, CallSid: "Cbridge", DialCallStatus: "completed", DialBridged: "true" }), env, () => d);
+  assert.equal(w.leads.length, 0);
+  assert.equal(to(A).length, 0);
+});
+
+test("voice callback selection stops automated follow-ups and alerts the owner without sending another customer text", async () => {
+  const { w, d, to } = world();
+  const call = { From: A, To: ME, CallSid: "Ccallback" };
+  await handleAutomation(post("/api/twilio/voice-done", { ...call, DialCallStatus: "no-answer", DialBridged: "false" }), env, () => d);
+  const before = to(A).length;
+  const response = await (await handleAutomation(post("/api/twilio/voice-menu", { ...call, Digits: "2" }), env, () => d))!.text();
+  assert.match(response, /callback request/i);
+  assert.equal(w.leads[0].convo.stage, "handoff");
+  assert.equal(w.leads[0].convo.nextFollowUpAt, null);
+  assert.equal(to(A).length, before);
+  assert.match(to(OWNER).at(-1)!, /callback/i);
+  const n = to(OWNER).length;
+  await handleAutomation(post("/api/twilio/voice-menu", { ...call, Digits: "2" }), env, () => d);
+  assert.equal(to(OWNER).length, n);
+});
+
+test("a caller who opted out may request a voice callback but is never sent SMS", async () => {
+  const { w, d, say, to } = world();
+  await say(A, "AC out", "STOP");
+  const n = to(A).length;
+  const call = { From: A, To: ME, CallSid: "Copt" };
+  await handleAutomation(post("/api/twilio/voice-done", { ...call, DialCallStatus: "no-answer", DialBridged: "false" }), env, () => d);
+  await handleAutomation(post("/api/twilio/voice-menu", { ...call, Digits: "2" }), env, () => d);
+  assert.equal(to(A).length, n);
+  assert.ok(w.leads.some(l => l.convo.stage === "opted_out"));
+  assert.match(to(OWNER).at(-1)!, /callback/i);
+});
+
+test("urgent voice menu choice raises a priority owner alert and attempts screened routing", async () => {
+  const { w, d, to } = world();
+  const form = { From: A, To: ME, CallSid: "Curgent", Digits: "3" };
+  const response = await (await handleAutomation(post("/api/twilio/voice-menu", form), env, () => d))!.text();
+  assert.match(response, /<Dial[^>]*voice-urgent-done/);
+  assert.match(response, /911/);
+  assert.equal(w.leads.length, 1);
+  assert.match(to(OWNER).at(-1)!, /urgent/i);
+});
+
+test("new voice routes reject forged provider signatures", async () => {
+  const { w, d } = world();
+  const response = await handleAutomation(post("/api/twilio/voice-menu", { From: A, To: ME, CallSid: "forged", Digits: "3" }, "bad"), env, () => d);
+  assert.equal(response!.status, 403);
+  assert.equal(w.leads.length, 0);
 });

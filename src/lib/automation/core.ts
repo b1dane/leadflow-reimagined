@@ -48,7 +48,7 @@ export type Deps = { store: Store; sender: Sender; smsLive: boolean; now?: () =>
 
 const HOUR = 3_600_000;
 const WEB_LEADS_PER_HOUR = 20;
-const TEXTED_ALERTS: Alert["kind"][] = ["urgent", "booked", "handoff"];
+const TEXTED_ALERTS: Alert["kind"][] = ["new", "urgent", "booked", "handoff"];
 /** Twilio answers these itself, so replying too would double up or be refused. */
 const CARRIER_KEYWORD = /^(stop|stopall|unsubscribe|cancel|end|quit|revoke|optout|help|info)$/i;
 
@@ -131,6 +131,7 @@ export async function customerText(d: Deps, org: Org, from: string, body: string
   const reuse = row && (isActive(row.convo) || row.convo.stage === "opted_out" || now - lastAt(row.convo) < 30 * 24 * HOUR);
   if (!row || !reuse || row.convo.stage === "no_consent") {
     row = await d.store.createLead(org.id, startLead(org.business, { source: "text", phone: from }, now), { consent: true });
+    await deliver(d, org, row.id, null, row.convo);
   }
   await d.store.log({ orgId: org.id, leadId: row.id, direction: "in", audience: "customer", body, status: "received" });
   return step(d, org, row, now, (b, l) => receiveText(b, l, body, now), CARRIER_KEYWORD.test(body.trim()));
@@ -152,6 +153,31 @@ export async function missedCall(d: Deps, org: Org, from: string): Promise<LeadR
   const made = await d.store.createLead(org.id, convo, { consent: true });
   await deliver(d, org, made.id, null, convo);
   return made;
+}
+
+/** A caller explicitly asks for a human callback. No additional customer SMS is sent. */
+export async function onVoiceCallback(d: Deps, e: { id: string; from: string; to: string; urgent: boolean }) {
+  const org = await d.store.orgByNumber(e.to);
+  const from = toE164(e.from);
+  if (!org || !from) return "ignored" as const;
+  return once(d, `voice-choice:${e.id}`, async () => {
+    const now = (d.now ?? Date.now)();
+    const alert: Alert = { kind: e.urgent ? "urgent" : "handoff", text: `${e.urgent ? "URGENT service callback" : "Voice callback"} requested by ${from}. Please call them.`, at: now };
+    const row = await d.store.latestLead(org.id, from);
+    if (row && isActive(row.convo) && !(await d.store.stoppedLead(org.id, from))) {
+      return step(d, org, row, now, (_b, l) => ({
+        ...l, stage: "handoff", nextFollowUpAt: null, alerts: [...l.alerts, alert],
+      }));
+    }
+    // Preserve booked, closed, and opted-out conversations. A voice request
+    // is a separate callback record, and never opts a number back into SMS.
+    const convo = startLead(org.business, { source: "voice_call", phone: from }, now);
+    convo.need = e.urgent ? "Urgent voice callback request" : "Voice callback request";
+    convo.alerts = [alert];
+    const made = await d.store.createLead(org.id, convo, { consent: false });
+    await deliver(d, org, made.id, null, convo);
+    return made;
+  });
 }
 
 export async function webLead(d: Deps, orgId: string, e: NewLead & { phone: string }): Promise<LeadRow> {

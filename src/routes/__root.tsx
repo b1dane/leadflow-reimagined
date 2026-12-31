@@ -138,16 +138,10 @@ function Nav() {
   const location = useLocation();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E4E4E7] bg-[#FAF9F6]/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+    <header className="lsr-public-nav sticky top-0 z-40 border-b border-[#e3ded3] bg-[#f9f6ef]/95 backdrop-blur">
+      <div className="mx-auto flex h-[76px] max-w-[1240px] items-center justify-between gap-3 px-5 sm:px-8">
         <Link to="/" className="flex items-center gap-2.5 text-[#111827] no-underline">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#111827] font-mono-rule text-xs font-bold text-white">
-            LS
-          </span>
-          <span className="text-[15px] font-semibold tracking-tight">Lone Star Reply</span>
-          <span className="hidden border-l border-[#E4E4E7] pl-2.5 font-mono-rule text-xs text-[#71717A] sm:inline-block">
-            For local trades
-          </span>
+          <span className="lsr-wordmark">Lone Star<span> Reply.</span></span>
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm md:flex">
@@ -180,7 +174,7 @@ function Nav() {
           </Link>
           <Link
             to="/contact"
-            className="hidden items-center justify-center rounded-lg bg-[#1D4ED8] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#1E40AF] sm:inline-flex"
+            className="lsr-nav-cta inline-flex items-center justify-center rounded-lg bg-[#d95b35] px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#b54121] sm:px-4"
           >
             Request access
           </Link>
@@ -245,10 +239,7 @@ function Footer() {
         <div className="grid gap-10 md:grid-cols-4">
           <div className="md:col-span-2">
             <Link to="/" className="flex items-center gap-2.5 text-[#111827]">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#111827] font-mono-rule text-xs font-bold text-white">
-                LS
-              </span>
-              <span className="text-[15px] font-semibold tracking-tight">Lone Star Reply</span>
+              <span className="lsr-wordmark">Lone Star<span> Reply.</span></span>
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#52525B]">
               Rules-based missed-call text-back, web lead intake, service-area checks, and owner

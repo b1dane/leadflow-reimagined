@@ -13,7 +13,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Missed calls and web leads handled by plain rules — not AI guesswork. Test the live Lone Star Reply conversation engine right in your browser.",
+          "Day or night, capture missed calls and website leads with rules-based text intake, booking windows and owner alerts. Try the fictional-data simulator.",
       },
       { property: "og:title", content: "Lone Star Reply — Rules-Based Lead Response for Local Trades" },
       {
@@ -29,7 +29,7 @@ const TRADES = ["HVAC", "Plumbing", "Electrical", "Roofing", "Fencing", "Landsca
 
 const FAQS = [
   {
-    q: "Will it ever invent a price or text something I didn't approve?",
+    q: "Will it ever invent a price or improvise a reply?",
     a: "No. Lone Star Reply uses plain deterministic rules — not a generative AI model making up responses on the fly. If a customer asks about pricing, it tells them your technician goes over pricing before any work starts and returns to booking the visit.",
   },
   {
@@ -38,7 +38,7 @@ const FAQS = [
   },
   {
     q: "Does it text customers in the middle of the night?",
-    a: "No. Automated follow-ups are strictly restricted to 8:00 a.m. – 8:00 p.m. in your business time zone. After three unanswered follow-ups (24h, 72h, 168h), it stops texting and logs a quiet note.",
+    a: "Once phone and SMS setup are live, after-hours missed calls and eligible incoming texts can receive replies right away. Automated check-ins are restricted to 8:00 a.m. – 8:00 p.m. local time, and stop after three unanswered follow-ups.",
   },
   {
     q: "What if a lead wants to talk to a real person instead?",
@@ -77,66 +77,43 @@ function Index() {
   }
 
   return (
-    <>
-      {/* HERO + LIVE ENGINE SIMULATOR */}
-      <section className="hairline-b bg-[#FAF9F6]">
-        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 md:py-16">
-          <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-            <div className="space-y-6 lg:col-span-5 lg:pt-3">
-              <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
-                Rules-only SMS &middot; No AI guesswork
-              </p>
-
-              <h1 className="text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#111827] sm:text-[44px]">
-                Missed calls and web leads, handled by plain rules while you work.
-              </h1>
-
-              <p className="text-[16px] leading-relaxed text-[#52525B]">
-                When you can&apos;t answer the phone on a job, Lone Star Reply texts back using the exact
-                wording you approved: asks what they need, checks your ZIP codes, offers your open
-                time slots, and hands off emergencies straight to you.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <a href="#get-started" className="btn-primary">
-                  Request onboarding
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setResetSignal((prev) => ({
-                      mode: "missed_call",
-                      nonce: (prev?.nonce ?? 0) + 1,
-                    }))
-                  }
-                  className="btn-secondary"
-                >
-                  Trigger a missed call &rarr;
-                </button>
+    <div className="lsr-home">
+      {/* Marketing hero: outcome-first; the actual interactive simulator remains below. */}
+      <section className="lsr-hero-section">
+        <div className="lsr-wrap">
+          <div className="lsr-hero">
+            <div>
+              <p className="lsr-kicker">Lead response for home-service businesses</p>
+              <h1>Stop losing jobs to <span>missed calls.</span></h1>
+              <p className="lsr-lede">Day or night, Lone Star Reply is built to answer missed calls, text back, qualify new leads and help book the next job using predictable rules.</p>
+              <div className="lsr-actions">
+                <a href="#get-started" className="btn-primary">Request onboarding</a>
+                <a href="#how-it-works" className="btn-secondary">See how it works</a>
               </div>
-
-              <div className="hairline-t pt-4">
-                <p className="font-mono-rule mb-2.5 text-xs text-[#71717A]">
-                  BUILT FOR FIELD TRADES
-                </p>
-                <div className="flex flex-wrap gap-2 text-xs text-[#3F3F46]">
-                  {TRADES.map((trade) => (
-                    <span
-                      key={trade}
-                      className="rounded-md border border-[#E4E4E7] bg-white px-2.5 py-1"
-                    >
-                      {trade}
-                    </span>
-                  ))}
+              <p className="lsr-note"><Check className="h-4 w-4" /> Your service area. Your booking windows. Clear handoff rules.</p>
+            </div>
+            <div className="lsr-visual" role="img" aria-label="Example: a missed call leads to a text conversation and selected visit window">
+              <span className="lsr-visual-label">A MISSED CALL, RECOVERED</span>
+              <div className="lsr-phone">
+                <div className="lsr-screen">
+                  <div className="lsr-phonebar"><strong>10:42</strong><span aria-hidden="true">●●● ▰</span></div>
+                  <div className="lsr-contact"><span className="lsr-avatar">BC</span><div><strong>Bayou City HVAC</strong><small>Text message</small></div></div>
+                  <div className="lsr-conversation">
+                    <div className="lsr-timestamp">Today, 10:42 PM</div>
+                    <div className="lsr-bubble out">Sorry we missed your call. What can we help with? Reply STOP to opt out.</div>
+                    <div className="lsr-bubble in">Our AC stopped cooling.</div>
+                    <div className="lsr-bubble out">What&apos;s your ZIP code?</div>
+                    <div className="lsr-bubble in">77007</div>
+                    <div className="lsr-bubble out">We have tomorrow, 9–11 AM available. Does that work?</div>
+                    <div className="lsr-bubble in">Yes, thanks!</div>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="lg:col-span-7">
-              <EngineSimulator externalResetSignal={resetSignal} />
+              <div className="lsr-status-card"><div><span><Check className="h-4 w-4" /></span><strong>Lead qualified</strong></div><small>AC repair · 77007<br />Visit window selected</small></div>
+              <div className="lsr-visual-foot">Illustrative conversation · Fictional customer data</div>
             </div>
           </div>
+          <div className="lsr-trades"><span>Built for local trades</span><div>{TRADES.map((trade) => <b key={trade}>{trade}</b>)}</div></div>
         </div>
       </section>
 
@@ -144,41 +121,41 @@ function Index() {
       <section id="how-it-works" className="hairline-b bg-white">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <div className="max-w-2xl">
-            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#b54121]">
               How it works
             </p>
-            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.025em] text-[#111827] sm:text-4xl">
-              One predictable path from missed call to booked visit.
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.025em] text-[#102636] sm:text-4xl">
+              From unanswered call to a real opportunity.
             </h2>
-            <p className="mt-3 text-[#52525B]">
+            <p className="mt-3 text-[#54636a]">
               No prompts to babysit, no bloated software stack to learn. Every text follows a short,
               tested decision tree built around how local service visits actually get scheduled.
             </p>
           </div>
 
-          <div className="mt-10 grid divide-y divide-[#E4E4E7] overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#FAF9F6] md:grid-cols-3 md:divide-x md:divide-y-0">
+          <div className="mt-10 grid divide-y divide-[#E4E4E7] overflow-hidden rounded-xl border border-[#e3ded3] bg-[#f9f6ef] md:grid-cols-3 md:divide-x md:divide-y-0">
             <div className="p-6 sm:p-7">
-              <span className="font-mono-rule text-xs font-semibold text-[#1D4ED8]">
-                01 / TRIGGER
+              <span className="font-mono-rule text-xs font-semibold text-[#b54121]">
+                A missed call
               </span>
-              <h3 className="mt-3 text-lg font-semibold text-[#111827]">
+              <h3 className="mt-3 text-lg font-semibold text-[#102636]">
                 Missed call or web request
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
+              <p className="mt-2 text-sm leading-relaxed text-[#54636a]">
                 When a call goes unanswered or a homeowner submits your hosted capture form with SMS
                 consent, Lone Star Reply sends one short, polite text introducing your business with clear{" "}
-                <span className="font-mono-rule text-xs text-[#111827]">STOP</span> instructions.
+                <span className="font-mono-rule text-xs text-[#102636]">STOP</span> instructions.
               </p>
             </div>
 
             <div className="p-6 sm:p-7">
-              <span className="font-mono-rule text-xs font-semibold text-[#1D4ED8]">
-                02 / QUALIFY
+              <span className="font-mono-rule text-xs font-semibold text-[#b54121]">
+                The lead gets qualified
               </span>
-              <h3 className="mt-3 text-lg font-semibold text-[#111827]">
+              <h3 className="mt-3 text-lg font-semibold text-[#102636]">
                 Need, urgency &amp; ZIP check
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
+              <p className="mt-2 text-sm leading-relaxed text-[#54636a]">
                 If they already wrote their issue or ZIP in the first text, it skips ahead instead
                 of repeating questions. Out-of-area ZIPs get a polite close so you don&apos;t waste
                 drive time.
@@ -186,13 +163,13 @@ function Index() {
             </div>
 
             <div className="p-6 sm:p-7">
-              <span className="font-mono-rule text-xs font-semibold text-[#1D4ED8]">
-                03 / BOOK OR HAND OFF
+              <span className="font-mono-rule text-xs font-semibold text-[#b54121]">
+                Book or hand off
               </span>
-              <h3 className="mt-3 text-lg font-semibold text-[#111827]">
+              <h3 className="mt-3 text-lg font-semibold text-[#102636]">
                 Open slot or direct call alert
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
+              <p className="mt-2 text-sm leading-relaxed text-[#54636a]">
                 The caller picks from your open time windows and gives their street address. If they
                 ask for a person, mention a safety hazard, or none of the times fit, Lone Star Reply stops
                 texting and alerts you immediately.
@@ -202,32 +179,59 @@ function Index() {
         </div>
       </section>
 
+      <section className="lsr-voice-section">
+        <div className="lsr-wrap grid gap-8 md:grid-cols-2 md:items-center">
+          <div>
+            <p className="lsr-kicker">After-hours coverage</p>
+            <h2>Give every caller a clear next step.</h2>
+            <p className="mt-4 text-base leading-relaxed text-[#54636a]">Our pilot voice menu is designed to offer text-based booking, a callback request, or urgent service routing when you cannot answer. Live carrier setup and testing are required before activation.</p>
+          </div>
+          <div className="lsr-menu-card">
+            <p className="font-semibold text-[#102636]">Example answering options</p>
+            {["Continue by text", "Request a callback", "Urgent service help"].map((item, index) => <div key={item} className="lsr-menu-choice"><b>{index + 1}</b><span>{item}</span></div>)}
+            <p className="mt-3 text-sm text-[#54636a]">Immediate danger? The greeting directs callers to 911.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Preserve the real, fictional-data simulator; never send SMS from it. */}
+      <section id="live-demo" className="lsr-demo-section hairline-b">
+        <div className="lsr-wrap lsr-demo-layout">
+          <div>
+            <p className="lsr-kicker">Try it yourself</p>
+            <h2>See how a real lead moves through the rules.</h2>
+            <p>Choose an example message, test a missed call, or see what happens when a customer needs a person. The simulator uses fictional data and sends no real texts.</p>
+            <button type="button" className="btn-primary mt-5" onClick={() => setResetSignal((prev) => ({ mode: "missed_call", nonce: (prev?.nonce ?? 0) + 1 }))}>Trigger a missed call</button>
+          </div>
+          <EngineSimulator externalResetSignal={resetSignal} />
+        </div>
+      </section>
+
       {/* 4-TILE GUARDRAILS BENTO */}
-      <section id="rules" className="hairline-b bg-[#FAF9F6]">
+      <section id="rules" className="lsr-rules hairline-b bg-[#0b202f]">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <div className="max-w-2xl">
-            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#b54121]">
               Built-in guardrails
             </p>
-            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.025em] text-[#111827] sm:text-4xl">
-              Why plain rules beat an AI chatbot on a job site.
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.025em] text-[#102636] sm:text-4xl">
+              Automation that knows when to step aside.
             </h2>
-            <p className="mt-3 text-[#52525B]">
-              Homeowners don&apos;t want a chatty bot inventing prices or texting them at midnight.
-              Every edge case is verified in automated tests before a single message goes out.
+            <p className="mt-3 text-[#54636a]">
+              Customers need clear, predictable answers, not invented prices or unsolicited check-ins at midnight. The rules are tested, and your team takes over when needed.
             </p>
           </div>
 
           <div className="mt-10 grid gap-5 md:grid-cols-12">
-            <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#E4E4E7] bg-white p-6 sm:p-7 md:col-span-7">
+            <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#e3ded3] bg-white p-6 sm:p-7 md:col-span-7">
               <div>
                 <span className="font-mono-rule text-xs font-medium text-[#D97706]">
                   SAFETY &amp; PRICING
                 </span>
-                <h3 className="mt-2 text-xl font-semibold text-[#111827]">
-                  Never quotes a price. Never mishandles an emergency.
+                <h3 className="mt-2 text-xl font-semibold text-[#102636]">
+                  No invented prices. Safety-aware handoff.
                 </h3>
-                <p className="mt-2 text-sm text-[#52525B]">
+                <p className="mt-2 text-sm text-[#54636a]">
                   Keywords like gas smell, smoke, sparking outlets, or CO alarms immediately stop
                   the normal flow, instruct the caller to leave and call 911, and fire an urgent
                   alert. Price questions always defer to your tech on site.
@@ -249,21 +253,21 @@ function Index() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#E4E4E7] bg-white p-6 sm:p-7 md:col-span-5">
+            <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#e3ded3] bg-white p-6 sm:p-7 md:col-span-5">
               <div>
-                <span className="font-mono-rule text-xs font-medium text-[#1D4ED8]">
+                <span className="font-mono-rule text-xs font-medium text-[#b54121]">
                   QUIET HOURS
                 </span>
-                <h3 className="mt-2 text-xl font-semibold text-[#111827]">
+                <h3 className="mt-2 text-xl font-semibold text-[#102636]">
                   Follow-ups only go out 8 a.m. to 8 p.m.
                 </h3>
-                <p className="mt-2 text-sm text-[#52525B]">
-                  Up to three polite check-ins (24h, 72h, 168h) in your local time zone —
+                <p className="mt-2 text-sm text-[#54636a]">
+                  New customer inquiries can be handled day or night; up to three unanswered check-ins (24h, 72h, 168h) in your local time zone are
                   automatically held until 8:00 a.m. if a timer lands overnight, then stopped
                   permanently if they don&apos;t reply.
                 </p>
               </div>
-              <div className="font-mono-rule space-y-1 rounded-lg border border-[#E4E4E7] bg-[#F4F4F5] p-3 text-xs text-[#3F3F46]">
+              <div className="font-mono-rule space-y-1 rounded-lg border border-[#e3ded3] bg-[#F4F4F5] p-3 text-xs text-[#3F3F46]">
                 <div className="flex justify-between">
                   <span>Step 1</span>
                   <span>+24h (8am–8pm)</span>
@@ -279,18 +283,18 @@ function Index() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#E4E4E7] bg-white p-6 sm:p-7 md:col-span-5">
+            <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#e3ded3] bg-white p-6 sm:p-7 md:col-span-5">
               <div>
                 <span className="font-mono-rule text-xs font-medium text-[#059669]">
                   CONSENT &amp; OPT-OUT
                 </span>
-                <h3 className="mt-2 text-xl font-semibold text-[#111827]">
+                <h3 className="mt-2 text-xl font-semibold text-[#102636]">
                   Clean opt-in and instant STOP handling.
                 </h3>
-                <p className="mt-2 text-sm text-[#52525B]">
+                <p className="mt-2 text-sm text-[#54636a]">
                   Web leads without checked SMS consent never receive a text — you get a callback
                   alert instead. Standard{" "}
-                  <span className="font-mono-rule text-xs text-[#111827]">STOP</span> and
+                  <span className="font-mono-rule text-xs text-[#102636]">STOP</span> and
                   plain-English opt-outs halt texting immediately without tripping on phrases like
                   &quot;my water won&apos;t stop.&quot;
                 </p>
@@ -301,37 +305,37 @@ function Index() {
               </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#E4E4E7] bg-white p-6 sm:p-7 md:col-span-7">
+            <div className="flex flex-col justify-between gap-5 rounded-xl border border-[#e3ded3] bg-white p-6 sm:p-7 md:col-span-7">
               <div>
-                <span className="font-mono-rule text-xs font-medium text-[#52525B]">
+                <span className="font-mono-rule text-xs font-medium text-[#54636a]">
                   INCLUDED IN YOUR WORKSPACE
                 </span>
-                <h3 className="mt-2 text-xl font-semibold text-[#111827]">
+                <h3 className="mt-2 text-xl font-semibold text-[#102636]">
                   Shareable capture link + owner dashboard built in.
                 </h3>
-                <p className="mt-2 text-sm text-[#52525B]">
+                <p className="mt-2 text-sm text-[#54636a]">
                   Every business account gets a hosted{" "}
-                  <span className="font-mono-rule text-xs text-[#111827]">/capture</span> web form
+                  <span className="font-mono-rule text-xs text-[#102636]">/capture</span> web form
                   with built-in SMS consent, a clean pipeline dashboard to track leads and booked
                   visits, and settings for your service ZIPs and open time slots.
                 </p>
               </div>
               <div className="grid gap-2.5 text-xs sm:grid-cols-3">
-                <div className="rounded-lg border border-[#E4E4E7] bg-[#FAF9F6] p-3">
+                <div className="rounded-lg border border-[#e3ded3] bg-[#f9f6ef] p-3">
                   <p className="font-mono-rule text-[#71717A]">CAPTURE LINK</p>
-                  <p className="mt-1 font-medium text-[#111827]">
+                  <p className="mt-1 font-medium text-[#102636]">
                     Hosted form with SMS opt-in checkbox
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#E4E4E7] bg-[#FAF9F6] p-3">
+                <div className="rounded-lg border border-[#e3ded3] bg-[#f9f6ef] p-3">
                   <p className="font-mono-rule text-[#71717A]">PIPELINE</p>
-                  <p className="mt-1 font-medium text-[#111827]">
+                  <p className="mt-1 font-medium text-[#102636]">
                     Threads, owner alerts &amp; booked visits
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#E4E4E7] bg-[#FAF9F6] p-3">
+                <div className="rounded-lg border border-[#e3ded3] bg-[#f9f6ef] p-3">
                   <p className="font-mono-rule text-[#71717A]">YOUR RULES</p>
-                  <p className="mt-1 font-medium text-[#111827]">
+                  <p className="mt-1 font-medium text-[#102636]">
                     Configure ZIPs &amp; open time windows
                   </p>
                 </div>
@@ -346,21 +350,19 @@ function Index() {
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <div className="grid gap-10 md:grid-cols-12 md:items-center">
             <div className="space-y-4 md:col-span-6">
-              <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+              <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#b54121]">
                 Pricing
               </p>
-              <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#111827] sm:text-4xl">
-                One flat monthly price. No contracts, no per-seat fees.
+              <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#102636] sm:text-4xl">
+                One plan. No surprises.
               </h2>
-              <p className="text-[#52525B]">
-                Most contractor software stacks charge per user, per add-on, or lock you into a
-                long agreement. Lone Star Reply is one straightforward plan designed to pay for itself off
-                a single recovered job.
+              <p className="text-[#54636a]">
+                One straightforward monthly plan for missed-call and web lead intake, booking windows, and owner alerts. No per-seat fees.
               </p>
               <div className="pt-1">
                 <Link
                   to="/pricing"
-                  className="font-mono-rule text-xs font-medium text-[#1D4ED8] hover:underline"
+                  className="font-mono-rule text-xs font-medium text-[#b54121] hover:underline"
                 >
                   See full pricing details &rarr;
                 </Link>
@@ -368,15 +370,15 @@ function Index() {
             </div>
 
             <div className="md:col-span-6">
-              <div className="rounded-2xl border border-[#E4E4E7] bg-[#FAF9F6] p-7 sm:p-8">
+              <div className="rounded-2xl border border-[#e3ded3] bg-[#f9f6ef] p-7 sm:p-8">
                 <div className="hairline-b flex items-baseline justify-between gap-4 pb-5">
                   <div>
                     <p className="font-mono-rule text-xs uppercase text-[#71717A]">Standard plan</p>
-                    <p className="mt-1 text-4xl font-semibold tracking-tight text-[#111827]">
+                    <p className="mt-1 text-4xl font-semibold tracking-tight text-[#102636]">
                       $200<span className="text-base font-normal text-[#71717A]"> / month</span>
                     </p>
                   </div>
-                  <span className="font-mono-rule rounded border border-[#E4E4E7] bg-white px-2.5 py-1 text-xs text-[#3F3F46]">
+                  <span className="font-mono-rule rounded border border-[#e3ded3] bg-white px-2.5 py-1 text-xs text-[#3F3F46]">
                     Cancel anytime
                   </span>
                 </div>
@@ -407,25 +409,25 @@ function Index() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="hairline-b bg-[#FAF9F6]">
+      <section id="faq" className="hairline-b bg-[#f9f6ef]">
         <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
-          <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+          <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#b54121]">
             Questions
           </p>
-          <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.025em] text-[#111827]">
+          <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.025em] text-[#102636]">
             Straight answers before you switch anything on.
           </h2>
 
-          <div className="mt-8 divide-y divide-[#E4E4E7] border-y border-[#E4E4E7]">
+          <div className="mt-8 divide-y divide-[#E4E4E7] border-y border-[#e3ded3]">
             {FAQS.map(({ q, a }, i) => (
               <details key={q} className="group py-5" open={i === 0}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-[#111827]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-[#102636]">
                   <span>{q}</span>
                   <span className="font-mono-rule shrink-0 text-[#71717A] transition-transform group-open:rotate-45">
                     +
                   </span>
                 </summary>
-                <p className="mt-3 text-sm leading-relaxed text-[#52525B]">{a}</p>
+                <p className="mt-3 text-sm leading-relaxed text-[#54636a]">{a}</p>
               </details>
             ))}
           </div>
@@ -433,7 +435,7 @@ function Index() {
           <div className="mt-6">
             <Link
               to="/faq"
-              className="font-mono-rule text-xs font-medium text-[#1D4ED8] hover:underline"
+              className="font-mono-rule text-xs font-medium text-[#b54121] hover:underline"
             >
               Read all FAQs &rarr;
             </Link>
@@ -446,19 +448,19 @@ function Index() {
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
           <div className="grid gap-10 md:grid-cols-12 md:items-start">
             <div className="space-y-4 md:col-span-6">
-              <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+              <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#b54121]">
                 Get started
               </p>
-              <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#111827] sm:text-4xl">
+              <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#102636] sm:text-4xl">
                 Want to set Lone Star Reply up for your business?
               </h2>
-              <p className="text-[#52525B]">
+              <p className="text-[#54636a]">
                 Leave your trade and contact info. We&apos;ll walk through your phone setup, service
-                ZIPs, open visit windows, and approved wording together before turning anything on.
+                ZIPs, open visit windows, and standard text and voice flows together before turning anything on.
               </p>
               <p className="text-sm text-[#71717A]">
                 Already have an account?{" "}
-                <Link to="/login" className="font-medium text-[#1D4ED8] hover:underline">
+                <Link to="/login" className="font-medium text-[#b54121] hover:underline">
                   Sign in to your dashboard &rarr;
                 </Link>
               </p>
@@ -466,11 +468,11 @@ function Index() {
 
             <form
               onSubmit={onSubmit}
-              className="space-y-4 rounded-2xl border border-[#E4E4E7] bg-[#FAF9F6] p-6 sm:p-7 md:col-span-6"
+              className="space-y-4 rounded-2xl border border-[#e3ded3] bg-[#f9f6ef] p-6 sm:p-7 md:col-span-6"
             >
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                  <label className="font-mono-rule mb-1.5 block text-xs text-[#54636a]">
                     YOUR NAME *
                   </label>
                   <input
@@ -479,17 +481,17 @@ function Index() {
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     placeholder="Alex Ramirez"
-                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#102636] focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                  <label className="font-mono-rule mb-1.5 block text-xs text-[#54636a]">
                     TRADE
                   </label>
                   <select
                     value={form.service}
                     onChange={(e) => setForm({ ...form, service: e.target.value })}
-                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#102636] focus:border-[#1D4ED8] focus:outline-none"
                   >
                     <option>HVAC</option>
                     <option>Plumbing</option>
@@ -503,7 +505,7 @@ function Index() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                  <label className="font-mono-rule mb-1.5 block text-xs text-[#54636a]">
                     PHONE
                   </label>
                   <input
@@ -511,11 +513,11 @@ function Index() {
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     placeholder="(713) 555-0192"
-                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#102636] focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                  <label className="font-mono-rule mb-1.5 block text-xs text-[#54636a]">
                     EMAIL *
                   </label>
                   <input
@@ -524,7 +526,7 @@ function Index() {
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
                     placeholder="alex@lonestarhvac.com"
-                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
+                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#102636] focus:border-[#1D4ED8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -552,6 +554,6 @@ function Index() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
