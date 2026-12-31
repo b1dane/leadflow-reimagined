@@ -17,7 +17,7 @@ import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as CaptureUserIdRouteImport } from './routes/capture.$userId'
+import { Route as CaptureOrgIdRouteImport } from './routes/capture.$orgId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,9 +58,9 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const CaptureUserIdRoute = CaptureUserIdRouteImport.update({
-  id: '/capture/$userId',
-  path: '/capture/$userId',
+const CaptureOrgIdRoute = CaptureOrgIdRouteImport.update({
+  id: '/capture/$orgId',
+  path: '/capture/$orgId',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -72,7 +72,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/capture/$userId': typeof CaptureUserIdRoute
+  '/capture/$orgId': typeof CaptureOrgIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -82,7 +82,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
-  '/capture/$userId': typeof CaptureUserIdRoute
+  '/capture/$orgId': typeof CaptureOrgIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -94,7 +94,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
-  '/capture/$userId': typeof CaptureUserIdRoute
+  '/capture/$orgId': typeof CaptureOrgIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -106,7 +106,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/dashboard'
-    | '/capture/$userId'
+    | '/capture/$orgId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -116,7 +116,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/dashboard'
-    | '/capture/$userId'
+    | '/capture/$orgId'
   id:
     | '__root__'
     | '/'
@@ -127,7 +127,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/pricing'
     | '/_authenticated/dashboard'
-    | '/capture/$userId'
+    | '/capture/$orgId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -138,7 +138,7 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
-  CaptureUserIdRoute: typeof CaptureUserIdRoute
+  CaptureOrgIdRoute: typeof CaptureOrgIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -199,11 +199,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/capture/$userId': {
-      id: '/capture/$userId'
-      path: '/capture/$userId'
-      fullPath: '/capture/$userId'
-      preLoaderRoute: typeof CaptureUserIdRouteImport
+    '/capture/$orgId': {
+      id: '/capture/$orgId'
+      path: '/capture/$orgId'
+      fullPath: '/capture/$orgId'
+      preLoaderRoute: typeof CaptureOrgIdRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -229,7 +229,7 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
-  CaptureUserIdRoute: CaptureUserIdRoute,
+  CaptureOrgIdRoute: CaptureOrgIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

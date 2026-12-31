@@ -9,7 +9,8 @@
     "build:dev": "node ./node_modules/vite/bin/vite.js build --mode development",
     "preview": "node ./node_modules/vite/bin/vite.js preview",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "node --test tests/engine.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
