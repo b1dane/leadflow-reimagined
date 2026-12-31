@@ -1,20 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Phone, MessageSquare, Calendar, CheckCircle, ArrowRight, Activity } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import { EngineSimulator } from "@/components/EngineSimulator";
 
 export const Route = createFileRoute("/how-it-works")({
   component: HowItWorksPage,
   head: () => ({
     meta: [
-      { title: "How It Works — VeloSys | Lead Response in 3 Steps" },
+      { title: "How It Works — Velo-Sys" },
       {
         name: "description",
         content:
-          "Connect your number. It responds instantly. Booked appointments show up. See how VeloSys works in 3 simple steps.",
-      },
-      { property: "og:title", content: "How It Works — VeloSys" },
-      {
-        property: "og:description",
-        content: "Connect your number. It responds instantly. Booked appointments show up.",
+          "See the exact deterministic decision tree Velo-Sys uses to handle missed calls, web requests, ZIP filtering, quiet-hours follow-ups, and safety handoffs.",
       },
     ],
   }),
@@ -22,39 +18,33 @@ export const Route = createFileRoute("/how-it-works")({
 
 const STEPS = [
   {
-    number: "1",
-    icon: Phone,
-    title: "Connect your phone number",
-    desc: "You keep your existing number. We route your calls and texts through VeloSys. Nothing to install — just a quick setup on our end.",
-    details: [
-      "Use your existing phone number",
-      "No hardware to install",
-      "Takes about 5 minutes",
-      "Works with any carrier",
+    code: "01 / TRIGGER",
+    title: "A missed call or web form starts the thread",
+    desc: "When you can't pick up on a job — or a homeowner submits your hosted /capture form with SMS consent checked — Velo-Sys sends one clear opening text introducing your business with STOP opt-out instructions.",
+    points: [
+      "Web forms without checked SMS consent send zero texts and alert you to call instead",
+      "Skips questions the customer already answered in their first message",
+      "Runs on plain rules you can inspect before turning anything on",
     ],
   },
   {
-    number: "2",
-    icon: MessageSquare,
-    title: "Responds to every lead instantly",
-    desc: "Every text, every call-in — answered in under 8 seconds. The tool introduces itself, asks what the customer needs, qualifies the lead, and books the appointment.",
-    details: [
-      "Responds in under 8 seconds",
-      "Works 24/7, including holidays",
-      "Sounds like a real person",
-      "Handles multiple leads at once",
+    code: "02 / QUALIFY",
+    title: "Collects need, urgency, and checks your service ZIPs",
+    desc: "Velo-Sys asks only what is missing: what they need help with, whether it's urgent, and the 5-digit ZIP code. Outside-area ZIPs get a polite close so you don't waste drive time.",
+    points: [
+      "Detects urgent phrasing ('today', 'ASAP', 'can't wait') automatically",
+      "Defers all pricing questions to your technician on site — never invents a quote",
+      "Triggers an immediate 911 message and urgent owner alert on gas, smoke, CO, or electrical danger words",
     ],
   },
   {
-    number: "3",
-    icon: Calendar,
-    title: "Booked appointments appear in your dashboard",
-    desc: "When a job is booked, it shows up in your VeloSys dashboard and syncs to your calendar. You get a notification with all the details. Just show up and work.",
-    details: [
-      "Appointment shows in dashboard instantly",
-      "Get notifications on your phone",
-      "View full conversation history",
-      "Hand off to your team when needed",
+    code: "03 / BOOK OR HAND OFF",
+    title: "Holds an open visit window or hands straight to you",
+    desc: "Once in your service area, the homeowner picks one of your configured open time slots and provides their name and street address. If none work — or they ask for a person — Velo-Sys stops texting and alerts you.",
+    points: [
+      "Booked visits and captured details appear inside your owner dashboard",
+      "Up to three follow-ups (24h, 72h, 168h) strictly between 8 a.m. and 8 p.m. local time",
+      "STOP / START / HELP handled immediately without tripping on normal messages like 'water won't stop'",
     ],
   },
 ];
@@ -62,197 +52,88 @@ const STEPS = [
 function HowItWorksPage() {
   return (
     <>
-      {/* HERO (dark) */}
-      <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28" style={{ backgroundColor: "#000000" }}>
-        <div className="absolute inset-0 grid-bg opacity-60" />
-        <div className="absolute left-1/2 top-0 h-[500px] w-[800px] -translate-x-1/2 rounded-full" style={{ background: "rgba(29,78,216,0.1)", filter: "blur(120px)" }} />
-
-        <div className="relative mx-auto max-w-6xl px-6 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#1D4ED8" }}>
-            // How it works
-          </p>
-          <h1 className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl" style={{ color: "#E5E7EB" }}>
-            Three steps.
-            <br />
-            <span style={{ color: "#1D4ED8" }}>You start booking more jobs.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed" style={{ color: "#9CA3AF" }}>
-            From setup to your first booked appointment in under 10 minutes.
-            No training. No installation. Just results.
-          </p>
+      <section className="hairline-b bg-[#FAF9F6]">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="max-w-2xl">
+            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+              How it works
+            </p>
+            <h1 className="mt-3 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#111827] sm:text-5xl">
+              Every message follows a clear rule, start to finish.
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#52525B]">
+              No black-box AI improvising with your customers. Here is the exact flow Velo-Sys runs
+              from first inquiry to booked visit or owner handoff.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* STEPS (light) */}
-      <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}>
-        <div className="mx-auto max-w-4xl px-6 pb-20 md:pb-28">
-          <div className="relative space-y-16 md:space-y-24">
-            {STEPS.map(({ number, icon: Icon, title, desc, details }, i) => (
-              <div key={number} className="relative">
-                {/* Connector line */}
-                {i < STEPS.length - 1 && (
-                  <div className="absolute left-8 top-20 hidden h-24 w-px md:block" style={{ background: "linear-gradient(to bottom, #1D4ED8, transparent)" }} />
-                )}
-
-                <div className="flex flex-col gap-8 md:flex-row md:items-start md:gap-12">
-                  {/* Step number + icon */}
-                  <div className="flex shrink-0 flex-col items-center md:w-24">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full gradient-cta">
-                      <Icon className="h-7 w-7 text-white" strokeWidth={1.5} />
-                    </div>
-                    <span className="mt-2 text-sm font-bold" style={{ color: "#1D4ED8" }}>
-                      Step {number}
-                    </span>
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1">
-                    <h2 className="text-2xl font-bold md:text-3xl" style={{ color: "#1F2937" }}>
-                      {title}
-                    </h2>
-                    <p className="mt-4 text-base leading-relaxed" style={{ color: "#6B7280" }}>
-                      {desc}
-                    </p>
-                    <ul className="mt-6 space-y-3">
-                      {details.map((d) => (
-                        <li key={d} className="flex items-center gap-3">
-                          <CheckCircle className="h-4 w-4 shrink-0" style={{ color: "#059669" }} />
-                          <span className="text-sm" style={{ color: "#1F2937" }}>{d}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+      <section className="hairline-b bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="space-y-6">
+            {STEPS.map((step) => (
+              <div
+                key={step.code}
+                className="grid gap-6 rounded-2xl border border-[#E4E4E7] bg-[#FAF9F6] p-6 sm:p-8 md:grid-cols-12"
+              >
+                <div className="md:col-span-5">
+                  <span className="font-mono-rule text-xs font-semibold text-[#1D4ED8]">
+                    {step.code}
+                  </span>
+                  <h2 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#111827]">
+                    {step.title}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-[#52525B]">{step.desc}</p>
                 </div>
+                <ul className="space-y-3 md:col-span-7 md:border-l md:border-[#E4E4E7] md:pl-8">
+                  {step.points.map((pt) => (
+                    <li key={pt} className="flex items-start gap-2.5 text-sm text-[#27272A]">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+                      <span>{pt}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* WHAT YOU SEE (light) */}
-      <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#F8FAFC" }}>
-        <div className="mx-auto max-w-6xl px-6 py-20 md:py-24">
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#1D4ED8" }}>
-              // Your view
+      <section className="hairline-b bg-[#FAF9F6]">
+        <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mb-8 max-w-2xl">
+            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+              Interactive sandbox
             </p>
-            <h2 className="mt-4 text-3xl font-bold tracking-tight md:text-5xl" style={{ color: "#1F2937" }}>
-              What you see when a lead comes in
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-[-0.025em] text-[#111827]">
+              Try every edge case yourself.
             </h2>
-            <p className="mt-4" style={{ color: "#6B7280" }}>
-              Your dashboard shows every lead, every conversation, and every booking in real time.
+            <p className="mt-2 text-sm text-[#52525B]">
+              Type your own replies or use the quick buttons below to see how Velo-Sys handles
+              emergencies, price questions, out-of-area ZIPs, opt-outs, and follow-up timers.
             </p>
           </div>
-
-          <div className="mt-12 mx-auto max-w-2xl">
-            <div className="card-light rounded-2xl p-6 md:p-8">
-              {/* Mock dashboard */}
-              <div className="flex items-center justify-between pb-4 border-b" style={{ borderColor: "#E5E7EB" }}>
-                <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4" style={{ color: "#1D4ED8" }} />
-                  <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#1F2937" }}>
-                    Dashboard
-                  </span>
-                </div>
-                <span className="text-[10px]" style={{ color: "#6B7280" }}>
-                  Live
-                </span>
-              </div>
-
-              <div className="mt-4 space-y-3">
-                {/* Lead card */}
-                <div className="rounded-lg p-4 border" style={{ borderColor: "rgba(5,150,105,0.3)", backgroundColor: "rgba(5,150,105,0.04)" }}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: "rgba(5,150,105,0.2)" }}>
-                        <CheckCircle className="h-4 w-4" style={{ color: "#059669" }} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: "#1F2937" }}>New lead</p>
-                        <p className="text-[10px]" style={{ color: "#6B7280" }}>Just now</p>
-                      </div>
-                    </div>
-                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "rgba(5,150,105,0.1)", color: "#059669" }}>
-                      Tool responded
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm" style={{ color: "#1F2937" }}>
-                    Sarah M. — AC repair — Need someone today
-                  </p>
-                  <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
-                    Tool: &ldquo;Hi Sarah, we can get someone out today. What's your address?&rdquo;
-                  </p>
-                </div>
-
-                {/* Booked card */}
-                <div className="rounded-lg p-4 border" style={{ borderColor: "rgba(29,78,216,0.3)", backgroundColor: "rgba(29,78,216,0.04)" }}>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: "rgba(29,78,216,0.2)" }}>
-                        <Calendar className="h-4 w-4" style={{ color: "#1D4ED8" }} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: "#1F2937" }}>Booked</p>
-                        <p className="text-[10px]" style={{ color: "#6B7280" }}>2 min ago</p>
-                      </div>
-                    </div>
-                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "rgba(29,78,216,0.1)", color: "#1D4ED8" }}>
-                      Appt. set
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm" style={{ color: "#1F2937" }}>
-                    Mike R. — Water heater — Tomorrow 10 AM-12 PM
-                  </p>
-                  <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
-                    ​$450 estimate · Houston, TX · Call before arrival
-                  </p>
-                </div>
-
-                {/* Qualified card */}
-                <div className="rounded-lg p-4 card-light">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full" style={{ backgroundColor: "rgba(29,78,216,0.2)" }}>
-                        <MessageSquare className="h-4 w-4" style={{ color: "#1D4ED8" }} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: "#1F2937" }}>Qualified</p>
-                        <p className="text-[10px]" style={{ color: "#6B7280" }}>15 min ago</p>
-                      </div>
-                    </div>
-                    <span className="rounded-full px-2.5 py-0.5 text-[10px] font-semibold" style={{ backgroundColor: "rgba(29,78,216,0.1)", color: "#1D4ED8" }}>
-                      Needs quote
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm" style={{ color: "#1F2937" }}>
-                    James K. — Roof repair — 1,800 sq ft, 3 leaks
-                  </p>
-                  <p className="mt-1 text-sm" style={{ color: "#6B7280" }}>
-                    Details gathered · Ready for you to call back
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
+          <EngineSimulator />
         </div>
       </section>
 
-      {/* CTA (light) */}
-      <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}>
-        <div className="mx-auto max-w-6xl px-6 py-20 text-center md:py-24">
-          <h2 className="text-3xl font-bold tracking-tight md:text-5xl" style={{ color: "#1F2937" }}>
-            Ready to never miss a lead again?
+      <section className="bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 md:py-20">
+          <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#111827]">
+            Ready to test Velo-Sys with your own ZIPs and open times?
           </h2>
-          <p className="mx-auto mt-4 max-w-md" style={{ color: "#6B7280" }}>
-            Get started in 5 minutes. No credit card required.
+          <p className="mx-auto mt-3 max-w-md text-sm text-[#52525B]">
+            Create an account to set up your business workspace, or reach out and we&apos;ll walk
+            through setup with you.
           </p>
-          <div className="mt-8">
-            <Link
-              to="/pricing"
-              className="btn-primary w-full sm:w-auto font-semibold text-sm uppercase tracking-wider"
-            >
-              Get more leads
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link to="/contact" className="btn-primary">
+              Request onboarding
               <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/pricing" className="btn-secondary">
+              View pricing
             </Link>
           </div>
         </div>

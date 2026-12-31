@@ -1,228 +1,210 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowRight, Mail, Phone, Send } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { useState, type FormEvent } from "react";
+import { ArrowRight, Mail, Send } from "lucide-react";
+import { submitIntake } from "@/lib/leads.functions";
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
   head: () => ({
     meta: [
-      { title: "Contact — VeloSys | Get in Touch" },
+      { title: "Contact — Velo-Sys" },
       {
         name: "description",
         content:
-          "Get in touch with the VeloSys team. Email us at ops@velosys.io, call, or fill out the contact form.",
-      },
-      { property: "og:title", content: "Contact — VeloSys" },
-      {
-        property: "og:description",
-        content: "Get in touch with the VeloSys team.",
+          "Request Velo-Sys onboarding or ask a question about rules-based lead response for your trade business.",
       },
     ],
   }),
 });
 
 function ContactPage() {
-  const [form, setForm] = useState({ name: "", email: "", phone: "", message: "" });
-  const [sent, setSent] = useState(false);
+  const sendIntake = useServerFn(submitIntake);
+  const [form, setForm] = useState({ name: "", email: "", phone: "", service: "HVAC", message: "" });
+  const [status, setStatus] = useState<"idle" | "submitting" | "ok" | "fallback">("idle");
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    const subject = encodeURIComponent("VeloSys inquiry");
-    const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\n\nMessage:\n${form.message}`
-    );
-    window.location.href = `mailto:ops@velosys.io?subject=${subject}&body=${body}`;
-    setSent(true);
+    setStatus("submitting");
+    try {
+      await sendIntake({
+        data: {
+          name: form.name,
+          email: form.email,
+          phone: form.phone,
+          service: form.message ? `${form.service} — ${form.message.slice(0, 90)}` : form.service,
+        },
+      });
+      setStatus("ok");
+      setForm({ name: "", email: "", phone: "", service: "HVAC", message: "" });
+    } catch {
+      const subject = encodeURIComponent(`Velo-Sys onboarding — ${form.service}`);
+      const body = encodeURIComponent(
+        `Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\nTrade: ${form.service}\n\nNotes:\n${form.message}`,
+      );
+      window.location.href = `mailto:ops@velosys.io?subject=${subject}&body=${body}`;
+      setStatus("fallback");
+    }
   }
 
   return (
     <>
-      {/* HERO (dark) */}
-      <section className="relative overflow-hidden pt-16 pb-12 md:pt-24 md:pb-16" style={{ backgroundColor: "#000000" }}>
-        <div className="absolute inset-0 grid-bg opacity-60" />
-        <div className="absolute left-1/2 top-0 h-[500px] w-[800px] -translate-x-1/2 rounded-full" style={{ background: "rgba(29,78,216,0.1)", filter: "blur(120px)" }} />
-
-        <div className="relative mx-auto max-w-6xl px-6 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#1D4ED8" }}>
-            // Contact
-          </p>
-          <h1 className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl" style={{ color: "#E5E7EB" }}>
-            Get in touch.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed" style={{ color: "#9CA3AF" }}>
-            Have a question? Want to get started? Our team is here to help.
-          </p>
+      <section className="hairline-b bg-[#FAF9F6]">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="max-w-2xl">
+            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+              Contact &amp; onboarding
+            </p>
+            <h1 className="mt-3 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#111827] sm:text-5xl">
+              Get in touch.
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#52525B]">
+              Tell us your trade and service area. We&apos;ll walk through your setup, ZIP codes,
+              and open visit windows together before turning anything on.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* CONTACT (light) */}
-      <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}>
-        <div className="mx-auto max-w-6xl px-6 pb-20 md:pb-28">
-          <div className="mx-auto grid max-w-4xl gap-12 md:grid-cols-2 md:gap-16">
-            {/* Contact info */}
-            <div>
-              <h2 className="text-2xl font-bold" style={{ color: "#1F2937" }}>
-                How to reach us
-              </h2>
-              <p className="mt-4 text-sm leading-relaxed" style={{ color: "#6B7280" }}>
-                The fastest way to get a response is email. We typically reply within
-                a few hours during business hours.
-              </p>
-
-              <div className="mt-8 space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style={{ border: "1px solid rgba(29,78,216,0.4)", backgroundColor: "rgba(29,78,216,0.1)", color: "#1D4ED8" }}>
-                    <Mail className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold" style={{ color: "#1F2937" }}>Email</p>
-                    <a
-                      href="mailto:ops@velosys.io"
-                      className="mt-1 block text-sm transition-colors" style={{ color: "#1D4ED8" }}
-                    >
-                      ops@velosys.io
-                    </a>
-                    <p className="mt-1 text-xs" style={{ color: "#6B7280" }}>
-                      We reply within a few hours.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg" style={{ border: "1px solid rgba(29,78,216,0.4)", backgroundColor: "rgba(29,78,216,0.1)", color: "#1D4ED8" }}>
-                    <Phone className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold" style={{ color: "#1F2937" }}>Phone</p>
-                    <a
-                      href="tel:+183****0199"
-                      className="mt-1 block text-sm font-semibold transition-colors" style={{ color: "#1F2937" }}
-                    >
-                      (832) 555-0199
-                    </a>
-                    <p className="mt-1 text-xs" style={{ color: "#6B7280" }}>
-                      Leave a message and we'll call back.
-                    </p>
-                  </div>
-                </div>
+      <section className="bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="grid gap-10 md:grid-cols-12">
+            <div className="space-y-6 md:col-span-5">
+              <div>
+                <h2 className="text-xl font-semibold text-[#111827]">Direct email</h2>
+                <p className="mt-2 text-sm text-[#52525B]">
+                  Prefer email? Write straight to us with your trade, city, and how you currently
+                  handle missed calls.
+                </p>
+                <a
+                  href="mailto:ops@velosys.io"
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#1D4ED8] hover:underline"
+                >
+                  <Mail className="h-4 w-4" />
+                  ops@velosys.io
+                </a>
               </div>
 
-              <div className="mt-10 rounded-xl p-6 card-light">
-                <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#1D4ED8" }}>
-                  Want to get started?
-                </h3>
-                <p className="mt-2 text-sm" style={{ color: "#6B7280" }}>
-                  Skip the contact form and go straight to pricing.
+              <div className="rounded-xl border border-[#E4E4E7] bg-[#FAF9F6] p-5">
+                <p className="font-mono-rule text-xs font-medium uppercase text-[#71717A]">
+                  Already set up?
                 </p>
-                <Link
-                  to="/pricing"
-                  className="mt-4 inline-flex btn-primary w-auto font-semibold text-sm uppercase tracking-wider"
-                >
-                  See pricing
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <p className="mt-1.5 text-sm text-[#52525B]">
+                  Sign in to configure your ZIPs, open visit slots, and shareable capture link.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  <Link to="/login" className="btn-secondary">
+                    Sign in
+                  </Link>
+                  <Link to="/pricing" className="btn-primary">
+                    See pricing
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                </div>
               </div>
             </div>
 
-            {/* Contact form */}
-            <div>
-              <form onSubmit={handleSubmit} className="card-light rounded-xl p-6 md:p-8">
-                <div className="mb-6 flex items-center justify-between pb-4 border-b" style={{ borderColor: "#E5E7EB" }}>
-                  <span className="text-sm font-bold uppercase tracking-widest" style={{ color: "#1F2937" }}>
-                    Send us a message
-                  </span>
-                </div>
-
-                <div className="space-y-4">
-                  <Field
-                    label="Name"
-                    value={form.name}
-                    onChange={(v) => setForm({ ...form, name: v })}
-                    placeholder="Jane Doe"
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-4 rounded-2xl border border-[#E4E4E7] bg-[#FAF9F6] p-6 sm:p-8 md:col-span-7"
+            >
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                    NAME *
+                  </label>
+                  <input
                     required
+                    type="text"
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    placeholder="Alex Ramirez"
+                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
                   />
-                  <Field
-                    label="Email"
+                </div>
+                <div>
+                  <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                    EMAIL *
+                  </label>
+                  <input
+                    required
                     type="email"
                     value={form.email}
-                    onChange={(v) => setForm({ ...form, email: v })}
-                    placeholder="jane@company.com"
-                    required
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    placeholder="alex@company.com"
+                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
                   />
-                  <Field
-                    label="Phone"
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                    PHONE
+                  </label>
+                  <input
                     type="tel"
                     value={form.phone}
-                    onChange={(v) => setForm({ ...form, phone: v })}
-                    placeholder="+1 555 010 0199"
+                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    placeholder="(713) 555-0192"
+                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
                   />
-                  <div>
-                    <label className="mb-2 block text-[10px] font-semibold uppercase tracking-widest" style={{ color: "#6B7280" }}>
-                      Message
-                    </label>
-                    <textarea
-                      value={form.message}
-                      onChange={(e) => setForm({ ...form, message: e.target.value })}
-                      placeholder="Tell us what you need..."
-                      required
-                      rows={4}
-                      className="w-full rounded-lg px-4 py-3 text-sm border resize-y min-h-[100px]"
-                      style={{ color: "#1F2937", borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}
-                    />
-                  </div>
                 </div>
+                <div>
+                  <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                    TRADE
+                  </label>
+                  <select
+                    value={form.service}
+                    onChange={(e) => setForm({ ...form, service: e.target.value })}
+                    className="w-full rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
+                  >
+                    <option>HVAC</option>
+                    <option>Plumbing</option>
+                    <option>Electrical</option>
+                    <option>Roofing</option>
+                    <option>Fencing / Landscaping</option>
+                    <option>Other home service</option>
+                  </select>
+                </div>
+              </div>
 
-                <button
-                  type="submit"
-                  className="mt-6 btn-primary w-full font-semibold text-sm uppercase tracking-wider"
-                >
-                  {sent ? "✓ Message sent" : "Send message"}
-                  <Send className="h-4 w-4" />
-                </button>
+              <div>
+                <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+                  NOTES (OPTIONAL)
+                </label>
+                <textarea
+                  rows={4}
+                  value={form.message}
+                  onChange={(e) => setForm({ ...form, message: e.target.value })}
+                  placeholder="Service area ZIPs, current phone provider, or questions..."
+                  className="min-h-[100px] w-full resize-y rounded-lg border border-[#D4D4D8] bg-white px-3.5 py-2.5 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
+                />
+              </div>
 
-                {sent && (
-                  <p className="mt-4 text-center text-xs font-semibold" style={{ color: "#1D4ED8" }}>
-                    Your email client should open. If not, send directly to ops@velosys.io
-                  </p>
-                )}
-              </form>
-            </div>
+              <button
+                type="submit"
+                disabled={status === "submitting"}
+                className="btn-primary w-full"
+              >
+                {status === "submitting" ? "Sending..." : "Send request"}
+                <Send className="h-4 w-4" />
+              </button>
+
+              {status === "ok" && (
+                <p className="text-center text-xs font-medium text-[#059669]">
+                  Received — we&apos;ll follow up shortly.
+                </p>
+              )}
+              {status === "fallback" && (
+                <p className="text-center text-xs text-[#1D4ED8]">
+                  Opened your email draft to ops@velosys.io.
+                </p>
+              )}
+            </form>
           </div>
         </div>
       </section>
     </>
-  );
-}
-
-function Field({
-  label,
-  value,
-  onChange,
-  placeholder,
-  type = "text",
-  required,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder?: string;
-  type?: string;
-  required?: boolean;
-}) {
-  return (
-    <div>
-      <label className="mb-2 block text-[10px] font-semibold uppercase tracking-widest" style={{ color: "#6B7280" }}>
-        {label}
-      </label>
-      <input
-        type={type}
-        required={required}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        className="h-12 w-full rounded-lg px-4 text-sm border"
-        style={{ color: "#1F2937", borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}
-      />
-    </div>
   );
 }

@@ -11,6 +11,10 @@ const leadInputSchema = z.object({
   status: z.string().default("new"),
   notes: z.string().trim().max(2000).optional().or(z.literal("")),
   full_name: z.string().trim().max(120).optional().or(z.literal("")),
+  source: z.string().trim().max(40).optional(),
+  sms_consent: z.boolean().optional(),
+  conversation: z.record(z.unknown()).nullable().optional(),
+  next_follow_up_at: z.string().nullable().optional(),
 });
 
 export const listLeads = createServerFn({ method: "GET" })
@@ -33,19 +37,25 @@ export const createLead = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => leadInputSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const payload: Record<string, unknown> = {
+      org_id: data.org_id,
+      name: data.name,
+      full_name: data.full_name || data.name,
+      email: data.email || null,
+      phone: data.phone || null,
+      service: data.service || null,
+      status: data.status || "new",
+      notes: data.notes || null,
+      user_id: context.userId,
+    };
+    if (data.source !== undefined) payload.source = data.source;
+    if (data.sms_consent !== undefined) payload.sms_consent = data.sms_consent;
+    if (data.conversation !== undefined) payload.conversation = data.conversation;
+    if (data.next_follow_up_at !== undefined) payload.next_follow_up_at = data.next_follow_up_at;
+
     const { error, data: row } = await context.supabase
       .from("leads")
-      .insert({
-        org_id: data.org_id,
-        name: data.name,
-        full_name: data.full_name || data.name,
-        email: data.email || null,
-        phone: data.phone || null,
-        service: data.service || null,
-        status: data.status || "new",
-        notes: data.notes || null,
-        user_id: context.userId,
-      })
+      .insert(payload as never)
       .select()
       .single();
 
@@ -67,7 +77,7 @@ export const updateLead = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { error, data: row } = await context.supabase
       .from("leads")
-      .update(data.patch)
+      .update(data.patch as never)
       .eq("id", data.id)
       .eq("org_id", data.org_id)
       .select()
@@ -93,15 +103,17 @@ export const deleteLead = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const captureSchema = z.object({
-  org_id: z.string().uuid(),
-  name: z.string().trim().min(1).max(120),
-  email: z.string().trim().email().max(255).optional().or(z.literal("")),
-  phone: z.string().trim().max(40).optional().or(z.literal("")),
-  service: z.string().trim().max(120).optional().or(z.literal("")),
-  notes: z.string().trim().max(2000).optional().or(z.literal("")),
-  sms_consent: z.boolean().default(false),
-}).refine((v) => !!(v.phone || v.email), { message: "Add a phone number or an email." });
+const captureSchema = z
+  .object({
+    org_id: z.string().uuid(),
+    name: z.string().trim().min(1).max(120),
+    email: z.string().trim().email().max(255).optional().or(z.literal("")),
+    phone: z.string().trim().max(40).optional().or(z.literal("")),
+    service: z.string().trim().max(120).optional().or(z.literal("")),
+    notes: z.string().trim().max(2000).optional().or(z.literal("")),
+    sms_consent: z.boolean().default(false),
+  })
+  .refine((v) => !!(v.phone || v.email), { message: "Add a phone number or an email." });
 
 export const captureLead = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => captureSchema.parse(input))
@@ -120,7 +132,7 @@ export const captureLead = createServerFn({ method: "POST" })
       source: "web_form",
       sms_consent: !!data.phone && data.sms_consent,
       sms_consent_at: data.phone && data.sms_consent ? new Date().toISOString() : null,
-    });
+    } as never);
 
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -146,7 +158,7 @@ export const submitIntake = createServerFn({ method: "POST" })
       service: data.service || null,
       notes: data.service ? `Service interested in: ${data.service}` : null,
       status: "new",
-    });
+    } as never);
 
     if (error) throw new Error(error.message);
     return { ok: true };
