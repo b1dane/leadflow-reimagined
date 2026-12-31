@@ -100,7 +100,8 @@ const captureSchema = z.object({
   phone: z.string().trim().max(40).optional().or(z.literal("")),
   service: z.string().trim().max(120).optional().or(z.literal("")),
   notes: z.string().trim().max(2000).optional().or(z.literal("")),
-});
+  sms_consent: z.boolean().default(false),
+}).refine((v) => !!(v.phone || v.email), { message: "Add a phone number or an email." });
 
 export const captureLead = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => captureSchema.parse(input))
@@ -116,6 +117,9 @@ export const captureLead = createServerFn({ method: "POST" })
       service: data.service || null,
       notes: data.notes || null,
       status: "new",
+      source: "web_form",
+      sms_consent: !!data.phone && data.sms_consent,
+      sms_consent_at: data.phone && data.sms_consent ? new Date().toISOString() : null,
     });
 
     if (error) throw new Error(error.message);
