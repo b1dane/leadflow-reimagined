@@ -33,6 +33,8 @@ import {
   type Business,
   type Lead as EngineLead,
 } from "@/lib/engine/engine";
+import { friendlyError } from "@/lib/friendly-error";
+import { saveOrganizationSettings } from "@/lib/organizations";
 import {
   US_TIMEZONES,
   defaultOrgSettings,
@@ -113,6 +115,7 @@ function DashboardInner() {
   const create = useServerFn(createLead);
   const update = useServerFn(updateLead);
   const remove = useServerFn(deleteLead);
+  const saveSettings = useServerFn(saveOrganizationSettings);
 
   const orgId = activeOrg?.id;
 
@@ -145,7 +148,8 @@ function DashboardInner() {
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [localConvos, setLocalConvos] = useState<Record<string, EngineLead>>({});
   const [replyDraft, setReplyDraft] = useState("");
-  const [saveBanner, setSaveBanner] = useState<string | null>(null);
+  const [saveBanner, setSaveBanner] = useState<{ ok: boolean; text: string } | null>(null);
+  const [savingSettings, setSavingSettings] = useState(false);
 
   // Business engine settings (service ZIPs, phone, timezone, open visit slots)
   const [settings, setSettings] = useState<OrgEngineSettings>(() =>
@@ -155,8 +159,10 @@ function DashboardInner() {
 
   useEffect(() => {
     if (!orgId) return;
-    setSettings(loadOrgSettings(orgId, activeOrg?.name ?? "Your Business"));
-  }, [orgId, activeOrg?.name]);
+    setSettings(
+      loadOrgSettings(orgId, activeOrg?.name ?? "Your Business", activeOrg?.engine_settings),
+    );
+  }, [orgId, activeOrg?.name, activeOrg?.engine_settings]);
 
   const business = useMemo(() => settingsToBusiness(settings), [settings]);
 
@@ -281,12 +287,31 @@ function DashboardInner() {
     await persistConversation(selectedLead, next);
   };
 
-  const handleSaveSettings = (e: FormEvent) => {
+  const handleSaveSettings = async (e: FormEvent) => {
     e.preventDefault();
     if (!orgId) return;
-    saveOrgSettings(orgId, settings);
-    setSaveBanner("Saved service area & open visit windows for this workspace.");
-    setTimeout(() => setSaveBanner(null), 3000);
+    setSavingSettings(true);
+    setSaveBanner(null);
+    try {
+      const { saved } = await saveSettings({ data: { id: orgId, settings } });
+      saveOrgSettings(orgId, settings);
+      setSaveBanner(
+        saved
+          ? { ok: true, text: "Saved. These settings show on every device you sign in on." }
+          : {
+              ok: false,
+              text: "Saved on this device only. Your other devices won't show it until the database update is run.",
+            },
+      );
+      if (saved) refetch();
+    } catch (err) {
+      setSaveBanner({
+        ok: false,
+        text: friendlyError(err, "Could not save your settings. Please try again."),
+      });
+    } finally {
+      setSavingSettings(false);
+    }
   };
 
   const bookedLeads = (leads as any[]).filter((l) => {
@@ -352,7 +377,7 @@ function DashboardInner() {
               onClick={async () => {
                 await supabase.auth.signOut();
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5] cursor-pointer"
+              className="tap inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" /> Sign out
             </button>
@@ -422,7 +447,7 @@ function DashboardInner() {
               href={captureUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5]"
+              className="tap inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5]"
             >
               Open form
             </a>
@@ -433,7 +458,7 @@ function DashboardInner() {
                 setCopied(true);
                 setTimeout(() => setCopied(false), 1500);
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5] cursor-pointer"
+              className="tap inline-flex items-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] hover:bg-[#F4F4F5] cursor-pointer"
             >
               {copied ? (
                 <>
@@ -547,7 +572,7 @@ function DashboardInner() {
         {tab === "leads" && (
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
             {/* Left: Lead List */}
-            <div className="lg:col-span-5">
+            <div className="min-w-0 lg:col-span-5">
               {isLoading ? (
                 <div className="flex items-center justify-center rounded-2xl border border-[#E4E4E7] bg-white py-20">
                   <Loader2 className="h-5 w-5 animate-spin text-[#71717A]" />
@@ -614,7 +639,7 @@ function DashboardInner() {
                                   patch: { status: e.target.value },
                                 })
                               }
-                              className={`font-mono-rule rounded-md border px-2 py-1 text-xs ${
+                              className={`tap font-mono-rule rounded-md border px-2 py-1 text-xs ${
                                 STATUS_STYLES[lead.status] ?? STATUS_STYLES.new
                               }`}
                             >
@@ -632,7 +657,7 @@ function DashboardInner() {
                                   if (selectedLeadId === lead.id) setSelectedLeadId(null);
                                 }
                               }}
-                              className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#71717A] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
+                              className="tap inline-flex h-7 w-7 items-center justify-center rounded-md text-[#71717A] hover:bg-[#FEF2F2] hover:text-[#DC2626] cursor-pointer"
                               aria-label="Delete lead"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
@@ -647,7 +672,7 @@ function DashboardInner() {
             </div>
 
             {/* Right: Selected Lead Conversation & Alerts Panel */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               {!selectedLead ? (
                 <div className="rounded-2xl border border-[#E4E4E7] bg-white p-10 text-center text-sm text-[#71717A]">
                   Select a lead on the left to inspect or test its SMS conversation.
@@ -744,7 +769,7 @@ function DashboardInner() {
                             type="button"
                             onClick={handleFollowUpTick}
                             disabled={selectedConvo.nextFollowUpAt === null}
-                            className="font-mono-rule inline-flex items-center gap-1 text-[#1D4ED8] hover:underline disabled:text-[#A1A1AA] cursor-pointer disabled:cursor-not-allowed"
+                            className="tap font-mono-rule inline-flex items-center gap-1 text-[#1D4ED8] hover:underline disabled:text-[#A1A1AA] cursor-pointer disabled:cursor-not-allowed"
                           >
                             <Clock className="h-3 w-3" />
                             {selectedConvo.nextFollowUpAt !== null
@@ -863,7 +888,7 @@ function DashboardInner() {
                             setSelectedLeadId(lead.id);
                             setTab("leads");
                           }}
-                          className="font-mono-rule text-xs text-[#1D4ED8] hover:underline cursor-pointer"
+                          className="tap font-mono-rule text-xs text-[#1D4ED8] hover:underline cursor-pointer"
                         >
                           Open thread &rarr;
                         </button>
@@ -899,7 +924,7 @@ function DashboardInner() {
           <div className="mt-6 grid gap-8 lg:grid-cols-12">
             <form
               onSubmit={handleSaveSettings}
-              className="space-y-5 rounded-2xl border border-[#E4E4E7] bg-white p-6 lg:col-span-5"
+              className="min-w-0 space-y-5 rounded-2xl border border-[#E4E4E7] bg-white p-6 lg:col-span-5"
             >
               <div>
                 <h2 className="text-lg font-semibold text-[#111827]">
@@ -993,7 +1018,7 @@ function DashboardInner() {
                             slotLabels: settings.slotLabels.filter((_, i) => i !== idx),
                           })
                         }
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E4E7] text-[#71717A] hover:border-[#FECACA] hover:text-[#DC2626] cursor-pointer"
+                        className="tap inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E4E4E7] text-[#71717A] hover:border-[#FECACA] hover:text-[#DC2626] cursor-pointer"
                         aria-label="Remove slot"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -1026,17 +1051,24 @@ function DashboardInner() {
               </div>
 
               {saveBanner && (
-                <p className="rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-2 text-xs text-[#065F46]">
-                  {saveBanner}
+                <p
+                  role="status"
+                  className={`rounded-lg border px-3 py-2 text-xs ${
+                    saveBanner.ok
+                      ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46]"
+                      : "border-[#FDE68A] bg-[#FFFBEB] text-[#92400E]"
+                  }`}
+                >
+                  {saveBanner.text}
                 </p>
               )}
 
-              <button type="submit" className="btn-primary w-full">
-                Save settings
+              <button type="submit" disabled={savingSettings} className="btn-primary w-full">
+                {savingSettings ? "Saving..." : "Save settings"}
               </button>
             </form>
 
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <div className="mb-3">
                 <p className="font-mono-rule text-xs uppercase text-[#1D4ED8]">
                   Live preview with your settings

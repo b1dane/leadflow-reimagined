@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   defaultOrgSettings,
   leadStatusFromStage,
+  parseOrgSettings,
   parseServiceZips,
   settingsToBusiness,
 } from "../src/lib/org-settings.ts";
@@ -37,4 +38,21 @@ test("settingsToBusiness feeds directly into engine.ts", () => {
   lead = receiveText(b, lead, "Sam Lee, 120 Oak St", 4_000);
   assert.equal(lead.stage, "booked");
   assert.equal(leadStatusFromStage(lead.stage), "booked");
+});
+
+test("parseOrgSettings keeps saved values and fills gaps from the fallback", () => {
+  const fallback = defaultOrgSettings("Bayou Plumbing");
+  const saved = { ...fallback, serviceZipsRaw: "77002", slotLabels: ["Fri 10 AM"] };
+  assert.deepEqual(parseOrgSettings(saved, fallback), saved);
+  assert.deepEqual(parseOrgSettings({ serviceZipsRaw: "", slotLabels: [] }, fallback), {
+    ...fallback,
+    serviceZipsRaw: "",
+    slotLabels: [],
+  });
+  assert.equal(parseOrgSettings(null, fallback), null);
+  assert.equal(parseOrgSettings("junk", fallback), null);
+  assert.deepEqual(parseOrgSettings({ phone: 5, slotLabels: ["ok", 7] }, fallback), {
+    ...fallback,
+    slotLabels: ["ok"],
+  });
 });

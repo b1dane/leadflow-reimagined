@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 import { Loader2, Check } from "lucide-react";
+import { friendlyError } from "@/lib/friendly-error";
 import { captureLead } from "@/lib/leads.functions";
 
 export const Route = createFileRoute("/capture/$orgId")({
@@ -42,7 +43,7 @@ function CapturePage() {
       });
       setDone(true);
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Could not submit");
+      setErr(friendlyError(e, "Could not send your request. Please try again."));
     } finally {
       setBusy(false);
     }

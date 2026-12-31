@@ -105,7 +105,7 @@ export const deleteLead = createServerFn({ method: "POST" })
 
 const captureSchema = z
   .object({
-    org_id: z.string().uuid(),
+    org_id: z.string().uuid("This form link isn't working. Please contact the business directly."),
     name: z.string().trim().min(1).max(120),
     email: z.string().trim().email().max(255).optional().or(z.literal("")),
     phone: z.string().trim().max(40).optional().or(z.literal("")),
@@ -134,7 +134,11 @@ export const captureLead = createServerFn({ method: "POST" })
       sms_consent_at: data.phone && data.sms_consent ? new Date().toISOString() : null,
     } as never);
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      // The public sees a plain sentence; the technical reason stays in the server log.
+      console.error("[captureLead]", error.code, error.message);
+      throw new Error("Could not send your request. Please try again or call the business.");
+    }
     return { ok: true };
   });
 

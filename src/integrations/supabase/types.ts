@@ -16,6 +16,14 @@ export type Database = {
     Tables: {
       leads: {
         Row: {
+          org_id: string | null
+          full_name: string | null
+          service: string | null
+          sms_consent: boolean
+          sms_consent_at: string | null
+          opted_out_at: string | null
+          conversation: Json | null
+          next_follow_up_at: string | null
           company: string | null
           created_at: string
           email: string | null
@@ -27,9 +35,17 @@ export type Database = {
           source: string
           status: string
           updated_at: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
+          org_id?: string | null
+          full_name?: string | null
+          service?: string | null
+          sms_consent?: boolean
+          sms_consent_at?: string | null
+          opted_out_at?: string | null
+          conversation?: Json | null
+          next_follow_up_at?: string | null
           company?: string | null
           created_at?: string
           email?: string | null
@@ -41,9 +57,17 @@ export type Database = {
           source?: string
           status?: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
         }
         Update: {
+          org_id?: string | null
+          full_name?: string | null
+          service?: string | null
+          sms_consent?: boolean
+          sms_consent_at?: string | null
+          opted_out_at?: string | null
+          conversation?: Json | null
+          next_follow_up_at?: string | null
           company?: string | null
           created_at?: string
           email?: string | null
@@ -55,7 +79,28 @@ export type Database = {
           source?: string
           status?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          engine_settings: Json | null
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          engine_settings?: Json | null
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          engine_settings?: Json | null
+          id?: string
+          name?: string
         }
         Relationships: []
       }
@@ -64,7 +109,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_organization: {
+        Args: { p_name: string }
+        Returns: Database["public"]["Tables"]["organizations"]["Row"]
+      }
     }
     Enums: {
       [_ in never]: never

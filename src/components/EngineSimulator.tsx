@@ -195,8 +195,8 @@ export function EngineSimulator({
                 onClick={() => reset(key)}
                 className={
                   mode === key
-                    ? "px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer bg-[#111827] text-white"
-                    : "px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer bg-white border border-[#E4E4E7] text-[#3F3F46] hover:bg-[#FAF9F6]"
+                    ? "tap px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer bg-[#111827] text-white"
+                    : "tap px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer bg-white border border-[#E4E4E7] text-[#3F3F46] hover:bg-[#FAF9F6]"
                 }
               >
                 {label}
@@ -271,7 +271,7 @@ export function EngineSimulator({
               type="button"
               onClick={simulateFollowUp}
               disabled={lead.nextFollowUpAt === null}
-              className="font-mono-rule text-xs text-[#1D4ED8] hover:underline disabled:text-[#A1A1AA] disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
+              className="tap font-mono-rule text-xs text-[#1D4ED8] hover:underline disabled:text-[#A1A1AA] disabled:no-underline cursor-pointer disabled:cursor-not-allowed"
             >
               {lead.nextFollowUpAt !== null
                 ? `+ Simulate follow-up (${Math.round((lead.nextFollowUpAt - simNow) / HOUR)}h)`
@@ -287,7 +287,7 @@ export function EngineSimulator({
                     key={chip}
                     type="button"
                     onClick={() => sendCustomerReply(value)}
-                    className="px-2.5 py-1 rounded-md text-xs bg-white border border-[#D4D4D8] text-[#111827] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors cursor-pointer"
+                    className="tap px-2.5 py-1 rounded-md text-xs bg-white border border-[#D4D4D8] text-[#111827] hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors cursor-pointer"
                   >
                     {chip}
                   </button>

@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Building2 } from "lucide-react";
 import { createOrganization } from "@/lib/organizations";
 import { useOrg } from "@/hooks/use-org";
+import { friendlyError } from "@/lib/friendly-error";
 
 export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   const create = useServerFn(createOrganization);
@@ -20,7 +21,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
       onComplete?.();
     },
     onError: (e) => {
-      setError(e instanceof Error ? e.message : "Could not create business");
+      setError(friendlyError(e, "Could not create business"));
     },
   });
 

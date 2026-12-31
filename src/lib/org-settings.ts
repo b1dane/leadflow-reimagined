@@ -86,27 +86,41 @@ function storageKey(orgId: string): string {
   return `velosys_org_settings_${orgId}`;
 }
 
-export function loadOrgSettings(orgId: string, orgName: string): OrgEngineSettings {
+/** Reads saved settings safely. Returns null when nothing usable was saved. */
+export function parseOrgSettings(
+  value: unknown,
+  fallback: OrgEngineSettings,
+): OrgEngineSettings | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const saved = value as Partial<Record<keyof OrgEngineSettings, unknown>>;
+  return {
+    businessName:
+      typeof saved.businessName === "string" && saved.businessName.trim()
+        ? saved.businessName
+        : fallback.businessName,
+    phone: typeof saved.phone === "string" ? saved.phone : fallback.phone,
+    timezone: typeof saved.timezone === "string" ? saved.timezone : fallback.timezone,
+    serviceZipsRaw:
+      typeof saved.serviceZipsRaw === "string" ? saved.serviceZipsRaw : fallback.serviceZipsRaw,
+    slotLabels: Array.isArray(saved.slotLabels)
+      ? saved.slotLabels.filter((s): s is string => typeof s === "string")
+      : fallback.slotLabels,
+  };
+}
+
+/** Account settings win. This browser's copy is only used until the account has some. */
+export function loadOrgSettings(
+  orgId: string,
+  orgName: string,
+  accountSettings?: unknown,
+): OrgEngineSettings {
   const fallback = defaultOrgSettings(orgName);
+  const fromAccount = parseOrgSettings(accountSettings, fallback);
+  if (fromAccount) return fromAccount;
   if (typeof window === "undefined") return fallback;
   try {
     const raw = window.localStorage.getItem(storageKey(orgId));
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<OrgEngineSettings>;
-    return {
-      businessName: typeof parsed.businessName === "string" && parsed.businessName.trim()
-        ? parsed.businessName
-        : fallback.businessName,
-      phone: typeof parsed.phone === "string" ? parsed.phone : fallback.phone,
-      timezone: typeof parsed.timezone === "string" ? parsed.timezone : fallback.timezone,
-      serviceZipsRaw:
-        typeof parsed.serviceZipsRaw === "string"
-          ? parsed.serviceZipsRaw
-          : fallback.serviceZipsRaw,
-      slotLabels: Array.isArray(parsed.slotLabels)
-        ? parsed.slotLabels.filter((s): s is string => typeof s === "string")
-        : fallback.slotLabels,
-    };
+    return (raw && parseOrgSettings(JSON.parse(raw), fallback)) || fallback;
   } catch {
     return fallback;
   }

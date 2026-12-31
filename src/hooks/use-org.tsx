@@ -15,6 +15,7 @@ export type Organization = {
   name: string;
   created_at?: string;
   updated_at?: string;
+  engine_settings?: unknown;
 };
 
 type OrgCtx = {
