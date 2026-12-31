@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "velo-sys",
+  "name": "lonestarreply",
   "compatibility_date": "2025-09-24",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
@@ -13,7 +13,7 @@
   "vars": {
     "SUPABASE_URL": "https://tkssicfcpqwoccidunkv.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_-Z_QpGfLzBxNrQict7Y05Q_7zuF89-k",
-    "PUBLIC_URL": "https://velo-sys.byron-dane.workers.dev",
+    "PUBLIC_URL": "https://lonestarreply.byron-dane.workers.dev",
     "SMS_LIVE": "false"
   }
 }
