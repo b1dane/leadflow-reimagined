@@ -1,4 +1,4 @@
-# Velo-Sys: what works and what is left
+# Lone Star Reply: what works and what is left
 
 Rules only, no AI. Run `npm test` for the engine, settings and automation checks.
 

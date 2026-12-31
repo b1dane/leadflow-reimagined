@@ -8,11 +8,11 @@ export const Route = createFileRoute("/contact")({
   component: ContactPage,
   head: () => ({
     meta: [
-      { title: "Contact — Velo-Sys" },
+      { title: "Contact — Lone Star Reply" },
       {
         name: "description",
         content:
-          "Request Velo-Sys onboarding or ask a question about rules-based lead response for your trade business.",
+          "Request Lone Star Reply onboarding or ask a question about rules-based lead response for your trade business.",
       },
     ],
   }),

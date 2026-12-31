@@ -10,7 +10,7 @@ import {
 
 export type Org = {
   id: string;
-  /** The Velo-Sys number customers call and text, like +17135550100. */
+  /** The Lone Star Reply number customers call and text, like +17135550100. */
   textNumber: string | null;
   /** The owner's own phone. Gets forwarded calls and important alerts. */
   ownerPhone: string | null;

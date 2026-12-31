@@ -1,5 +1,5 @@
 /**
- * LeadFlow conversation engine.
+ * Lone Star Reply conversation engine.
  *
  * Plain rules, no AI and no network. It takes an event (missed call, web form,
  * incoming text, time passing) and returns the updated lead plus the texts and

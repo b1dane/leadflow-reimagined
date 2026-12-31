@@ -10,7 +10,7 @@ import {
 const HOUR = 3_600_000;
 
 export const DEMO_BUSINESS: Business = {
-  name: "Lone Star HVAC",
+  name: "Bayou City HVAC",
   phone: "(713) 555-0140",
   timezone: "America/Chicago",
   serviceZips: ["77002", "77007", "77034"],
@@ -233,7 +233,7 @@ export function EngineSimulator({
               <div className="max-w-xs space-y-1">
                 <p className="font-mono-rule text-xs uppercase text-[#71717A]">Zero texts sent</p>
                 <p className="text-sm text-[#52525B]">
-                  The homeowner didn&apos;t check SMS consent, so Velo-Sys sent no text and alerted
+                  The homeowner didn&apos;t check SMS consent, so Lone Star Reply sent no text and alerted
                   the owner to call instead.
                 </p>
               </div>

@@ -47,7 +47,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: DashboardPage,
-  head: () => ({ meta: [{ title: "Dashboard — Velo-Sys" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Lone Star Reply" }] }),
 });
 
 const STATUSES = [
@@ -290,9 +290,9 @@ function DashboardInner() {
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5 text-[#111827]">
             <span className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-[#111827] font-mono-rule text-xs font-bold text-white">
-              VS
+              LS
             </span>
-            <span className="text-[15px] font-semibold tracking-tight">Velo-Sys</span>
+            <span className="text-[15px] font-semibold tracking-tight">Lone Star Reply</span>
           </Link>
 
           <div className="flex items-center gap-2.5">
@@ -874,7 +874,7 @@ function DashboardInner() {
                   Service area &amp; open visit windows
                 </h2>
                 <p className="mt-1 text-xs text-[#52525B]">
-                  These exact values drive Velo-Sys&apos;s ZIP area check, quiet hours (8 a.m.–8
+                  These exact values drive Lone Star Reply&apos;s ZIP area check, quiet hours (8 a.m.–8
                   p.m.), and open booking slots.
                 </p>
               </div>

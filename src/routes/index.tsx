@@ -9,13 +9,13 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "Velo-Sys — Rules-Based Lead Response for Local Trades" },
+      { title: "Lone Star Reply — Rules-Based Lead Response for Local Trades" },
       {
         name: "description",
         content:
-          "Missed calls and web leads handled by plain rules — not AI guesswork. Test the live Velo-Sys conversation engine right in your browser.",
+          "Missed calls and web leads handled by plain rules — not AI guesswork. Test the live Lone Star Reply conversation engine right in your browser.",
       },
-      { property: "og:title", content: "Velo-Sys — Rules-Based Lead Response for Local Trades" },
+      { property: "og:title", content: "Lone Star Reply — Rules-Based Lead Response for Local Trades" },
       {
         property: "og:description",
         content:
@@ -30,7 +30,7 @@ const TRADES = ["HVAC", "Plumbing", "Electrical", "Roofing", "Fencing", "Landsca
 const FAQS = [
   {
     q: "Will it ever invent a price or text something I didn't approve?",
-    a: "No. Velo-Sys uses plain deterministic rules — not a generative AI model making up responses on the fly. If a customer asks about pricing, it tells them your technician goes over pricing before any work starts and returns to booking the visit.",
+    a: "No. Lone Star Reply uses plain deterministic rules — not a generative AI model making up responses on the fly. If a customer asks about pricing, it tells them your technician goes over pricing before any work starts and returns to booking the visit.",
   },
   {
     q: "What happens if a customer mentions a gas leak or sparking outlet?",
@@ -92,7 +92,7 @@ function Index() {
               </h1>
 
               <p className="text-[16px] leading-relaxed text-[#52525B]">
-                When you can&apos;t answer the phone on a job, Velo-Sys texts back using the exact
+                When you can&apos;t answer the phone on a job, Lone Star Reply texts back using the exact
                 wording you approved: asks what they need, checks your ZIP codes, offers your open
                 time slots, and hands off emergencies straight to you.
               </p>
@@ -166,7 +166,7 @@ function Index() {
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
                 When a call goes unanswered or a homeowner submits your hosted capture form with SMS
-                consent, Velo-Sys sends one short, polite text introducing your business with clear{" "}
+                consent, Lone Star Reply sends one short, polite text introducing your business with clear{" "}
                 <span className="font-mono-rule text-xs text-[#111827]">STOP</span> instructions.
               </p>
             </div>
@@ -194,7 +194,7 @@ function Index() {
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[#52525B]">
                 The caller picks from your open time windows and gives their street address. If they
-                ask for a person, mention a safety hazard, or none of the times fit, Velo-Sys stops
+                ask for a person, mention a safety hazard, or none of the times fit, Lone Star Reply stops
                 texting and alerts you immediately.
               </p>
             </div>
@@ -354,7 +354,7 @@ function Index() {
               </h2>
               <p className="text-[#52525B]">
                 Most contractor software stacks charge per user, per add-on, or lock you into a
-                long agreement. Velo-Sys is one straightforward plan designed to pay for itself off
+                long agreement. Lone Star Reply is one straightforward plan designed to pay for itself off
                 a single recovered job.
               </p>
               <div className="pt-1">
@@ -450,7 +450,7 @@ function Index() {
                 Get started
               </p>
               <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#111827] sm:text-4xl">
-                Want to set Velo-Sys up for your business?
+                Want to set Lone Star Reply up for your business?
               </h2>
               <p className="text-[#52525B]">
                 Leave your trade and contact info. We&apos;ll walk through your phone setup, service
