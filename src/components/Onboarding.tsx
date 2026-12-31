@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Building2, Sparkles } from "lucide-react";
+import { Loader2, Building2 } from "lucide-react";
 import { createOrganization } from "@/lib/organizations";
 import { useOrg } from "@/hooks/use-org";
 
@@ -24,7 +24,7 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
     },
   });
 
-  const submit = (e: React.FormEvent) => {
+  const submit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     if (!name.trim()) {
@@ -35,54 +35,50 @@ export function Onboarding({ onComplete }: { onComplete?: () => void }) {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-6 py-12">
-      <div className="w-full max-w-lg">
+    <div className="flex min-h-screen items-center justify-center bg-[#FAF9F6] px-4 py-12">
+      <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-lg">
-            <Sparkles className="h-6 w-6" strokeWidth={2} />
-          </div>
-          <h1 className="mt-5 font-display text-3xl tracking-tight">
+          <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#111827] font-mono-rule text-sm font-bold text-white">
+            VS
+          </span>
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight text-[#111827]">
             Set up your business
           </h1>
-          <p className="mt-2 text-muted-foreground text-sm">
-            This takes under a minute. You can change everything later.
+          <p className="mt-1.5 text-sm text-[#52525B]">
+            Create your Velo-Sys workspace. You can set your service ZIPs and open times next.
           </p>
         </div>
 
         <form
           onSubmit={submit}
-          className="rounded-2xl border border-border/60 bg-card/60 backdrop-blur-xl p-6 sm:p-8 space-y-5 shadow-card"
+          className="space-y-4 rounded-2xl border border-[#E4E4E7] bg-white p-7 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_12px_28px_rgba(17,24,39,0.05)]"
         >
           <div>
-            <label className="block text-xs font-medium uppercase tracking-wider text-muted-foreground mb-1.5">
-              Business name *
+            <label className="font-mono-rule mb-1.5 block text-xs text-[#52525B]">
+              BUSINESS NAME *
             </label>
             <div className="relative">
-              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Building2 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#71717A]" />
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Lone Star Fence Co."
-                className="w-full rounded-lg border border-input bg-background pl-10 pr-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
+                placeholder="e.g. Lone Star HVAC"
+                className="w-full rounded-lg border border-[#D4D4D8] bg-[#FAF9F6] py-2.5 pl-10 pr-3 text-sm text-[#111827] focus:border-[#1D4ED8] focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
           {error && (
-            <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-3 py-2">
+            <p className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]">
               {error}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={mut.isPending}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-accent px-4 py-2.5 text-sm font-medium text-primary-foreground hover:opacity-95 disabled:opacity-60 transition"
-          >
+          <button type="submit" disabled={mut.isPending} className="btn-primary w-full">
             {mut.isPending ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin" /> Creating…
+                <Loader2 className="h-4 w-4 animate-spin" /> Creating...
               </>
             ) : (
               "Create business & continue"

@@ -1,166 +1,131 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle, ArrowRight, ChevronDown, Shield, Zap, Calendar, Activity, BarChart3, Smartphone, Phone } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
 
 export const Route = createFileRoute("/pricing")({
   component: PricingPage,
   head: () => ({
     meta: [
-      { title: "Pricing — VeloSys | $200/month, Everything Included" },
+      { title: "Pricing — Velo-Sys | $200/month, One Flat Plan" },
       {
         name: "description",
         content:
-          "Simple pricing for contractors. $200/month. No contracts. Cancel anytime. Everything included — instant lead response, smart qualification, appointment booking.",
-      },
-      { property: "og:title", content: "Pricing — VeloSys" },
-      {
-        property: "og:description",
-        content: "Simple pricing. Everything included. $200/month. No contracts.",
+          "Simple pricing for local trades. $200/month flat, month-to-month, cancel anytime. No contracts or per-seat surprises.",
       },
     ],
   }),
 });
 
-const FEATURES = [
-  { icon: Zap, label: "Instant lead response (SMS)" },
-  { icon: BarChart3, label: "Smart lead qualification" },
-  { icon: Calendar, label: "Appointment booking" },
-  { icon: Activity, label: "One dashboard for all leads" },
-  { icon: Shield, label: "24/7 coverage" },
-  { icon: Smartphone, label: "Unlimited leads" },
-  { icon: CheckCircle, label: "Unlimited team members" },
-  { icon: CheckCircle, label: "No contracts" },
+const INCLUDED = [
+  "Rules-based missed-call text-back & web lead intake engine",
+  "Hosted per-business capture form (/capture) with SMS opt-in consent",
+  "Service-area ZIP filtering and configurable open visit windows",
+  "Quiet-hours follow-up cadence (8 a.m.–8 p.m. local time, max 3)",
+  "Instant emergency 911 guardrails and human-request owner alerts",
+  "Built-in STOP / START / HELP opt-out compliance",
+  "Owner pipeline dashboard with conversation & booked-visit tracking",
+  "Month-to-month — no long-term contracts",
 ];
 
-const FAQS = [
+const PRICING_FAQS = [
   {
-    q: "What happens if I need more than what's included?",
-    a: "Everything is included. Same price. There are no tiers, no add-ons, no hidden costs.",
+    q: "Are there tiers or per-user fees?",
+    a: "No. One flat plan at $200/month with no seat fees or hidden tier gates.",
   },
   {
-    q: "Can I try before I buy?",
-    a: "Absolutely. Start with a 14-day free trial. No credit card required. No commitment.",
+    q: "Am I locked into a contract?",
+    a: "No. Velo-Sys is month-to-month and you can cancel anytime without penalty.",
   },
   {
-    q: "What if I want to cancel?",
-    a: "Cancel anytime from your dashboard. No questions asked. No cancellation fees. You keep access through the end of your billing period.",
+    q: "How does onboarding and phone setup work?",
+    a: "Before turning live SMS on, we walk through your business phone forwarding/Twilio setup, service ZIP codes, open time windows, and exact text wording with you.",
   },
   {
-    q: "Is there a setup fee?",
-    a: "No setup fee. You pay $200/month. That's it. We'll help you connect your number in under 10 minutes.",
-  },
-  {
-    q: "Can I use my existing phone number?",
-    a: "Yes. You keep your current number. We just route your texts through VeloSys. Nothing changes for your customers.",
+    q: "Can I see how it behaves before paying?",
+    a: "Yes — try the live interactive conversation engine on the home page or How It Works page right now, or reach out for a walkthrough.",
   },
 ];
 
 function PricingPage() {
   return (
     <>
-      {/* HERO (dark) */}
-      <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28" style={{ backgroundColor: "#000000" }}>
-        <div className="absolute inset-0 grid-bg opacity-60" />
-        <div className="absolute left-1/2 top-0 h-[500px] w-[800px] -translate-x-1/2 rounded-full" style={{ background: "rgba(29,78,216,0.1)", filter: "blur(120px)" }} />
-
-        <div className="relative mx-auto max-w-6xl px-6 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#1D4ED8" }}>
-            // Pricing
-          </p>
-          <h1 className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl" style={{ color: "#E5E7EB" }}>
-            Simple pricing.
-            <br />
-            Everything included.{" "}
-            <span style={{ color: "#1D4ED8" }}>$200/month.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed" style={{ color: "#9CA3AF" }}>
-            One plan. One price. No tiers, no add-ons, no surprises.
-            You get every feature VeloSys has to offer.
-          </p>
+      <section className="hairline-b bg-[#FAF9F6]">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="max-w-2xl">
+            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+              Pricing
+            </p>
+            <h1 className="mt-3 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#111827] sm:text-5xl">
+              One plan. One flat price.
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#52525B]">
+              No tiers, no per-seat math, and no long-term lock-in. Built to pay for itself off a
+              single recovered service job.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* PLAN CARD (light) */}
-      <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}>
-        <div className="mx-auto max-w-6xl px-6 pb-20 md:pb-28">
-          <div className="mx-auto max-w-lg">
-            <div className="card-light rounded-2xl p-8 md:p-12">
-              {/* Price */}
-              <div className="text-center">
-                <p className="text-6xl font-bold" style={{ color: "#1F2937" }}>
-                  $200
-                  <span className="text-2xl font-normal" style={{ color: "#6B7280" }}>/month</span>
-                </p>
-                <p className="mt-3 text-[11px] font-semibold uppercase tracking-widest" style={{ color: "#6B7280" }}>
-                  No contracts &middot; Cancel anytime
+      <section className="hairline-b bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="mx-auto max-w-xl rounded-2xl border border-[#E4E4E7] bg-[#FAF9F6] p-7 sm:p-10">
+            <div className="hairline-b flex flex-wrap items-baseline justify-between gap-4 pb-6">
+              <div>
+                <p className="font-mono-rule text-xs uppercase text-[#71717A]">Standard plan</p>
+                <p className="mt-1 text-5xl font-semibold tracking-tight text-[#111827]">
+                  $200<span className="text-lg font-normal text-[#71717A]"> / month</span>
                 </p>
               </div>
-
-              {/* Features */}
-              <ul className="mt-10 space-y-4">
-                {FEATURES.map(({ icon: Icon, label }) => (
-                  <li key={label} className="flex items-center gap-4">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: "rgba(5,150,105,0.1)" }}>
-                      <Icon className="h-4 w-4" style={{ color: "#059669" }} strokeWidth={2} />
-                    </div>
-                    <span className="text-sm" style={{ color: "#1F2937" }}>{label}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {/* CTA */}
-              <div className="mt-10 text-center">
-                <a
-                  href="mailto:ops@velosys.io?subject=Start%20VeloSys%20trial&body=I%20want%20to%20start%20my%2014-day%20free%20trial%20of%20VeloSys."
-                  className="btn-primary w-full sm:w-auto font-semibold text-sm uppercase tracking-wider"
-                >
-                  Start free trial
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <p className="mt-3 text-[10px] font-semibold uppercase tracking-wider" style={{ color: "#6B7280" }}>
-                  14-day trial &middot; No credit card required
-                </p>
-              </div>
+              <span className="font-mono-rule rounded border border-[#E4E4E7] bg-white px-3 py-1 text-xs text-[#3F3F46]">
+                Month-to-month
+              </span>
             </div>
 
-            {/* Comparison note */}
-            <div className="mt-8 rounded-xl p-6 text-center card-light">
-              <p className="text-sm" style={{ color: "#6B7280" }}>
-                Compared to competitors charging $300–$800+/mo with long contracts and complex setup,
-                VeloSys gives you everything for a flat $200. No surprises.
-              </p>
+            <ul className="mt-6 space-y-3 text-sm text-[#27272A]">
+              {INCLUDED.map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#059669]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link to="/contact" className="btn-primary flex-1">
+                Request onboarding
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              <Link to="/login" className="btn-secondary">
+                Sign in
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* FAQ (light) */}
-      <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#F8FAFC" }}>
-        <div className="mx-auto max-w-3xl px-6 py-20 md:py-24">
-          <h2 className="text-center text-3xl font-bold tracking-tight md:text-4xl" style={{ color: "#1F2937" }}>
-            Still have questions?
+      <section className="bg-[#FAF9F6]">
+        <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6 md:py-20">
+          <h2 className="text-2xl font-semibold tracking-tight text-[#111827] sm:text-3xl">
+            Pricing questions
           </h2>
-          <div className="mt-10 space-y-4">
-            {FAQS.map(({ q, a }) => (
-              <details
-                key={q}
-                className="group card-light rounded-xl transition-shadow"
-              >
-                <summary className="flex cursor-pointer items-center justify-between px-6 py-5 text-sm font-medium" style={{ color: "#1F2937" }}>
-                  {q}
-                  <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" style={{ color: "#6B7280" }} />
+          <div className="mt-6 divide-y divide-[#E4E4E7] border-y border-[#E4E4E7]">
+            {PRICING_FAQS.map(({ q, a }) => (
+              <details key={q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-[#111827]">
+                  <span>{q}</span>
+                  <span className="font-mono-rule shrink-0 text-[#71717A] transition-transform group-open:rotate-45">
+                    +
+                  </span>
                 </summary>
-                <div className="px-6 pb-5">
-                  <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{a}</p>
-                </div>
+                <p className="mt-3 text-sm leading-relaxed text-[#52525B]">{a}</p>
               </details>
             ))}
           </div>
-          <div className="mt-10 text-center">
+          <div className="mt-6">
             <Link
               to="/faq"
-              className="text-[11px] font-semibold uppercase tracking-[0.3em] transition-colors" style={{ color: "#1D4ED8" }}
+              className="font-mono-rule text-xs font-medium text-[#1D4ED8] hover:underline"
             >
-              View all FAQs &rarr;
+              See all FAQs &rarr;
             </Link>
           </div>
         </div>

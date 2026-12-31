@@ -1,20 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronDown, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const Route = createFileRoute("/faq")({
   component: FAQPage,
   head: () => ({
     meta: [
-      { title: "FAQ — VeloSys | Answers to Common Questions" },
+      { title: "FAQ — Velo-Sys | Straight Answers for Contractors" },
       {
         name: "description",
         content:
-          "Find answers about VeloSys lead response: how fast it responds, setup time, pricing, cancellation, data security, and more.",
-      },
-      { property: "og:title", content: "FAQ — VeloSys" },
-      {
-        property: "og:description",
-        content: "Answers to common questions about VeloSys lead response for contractors.",
+          "Plain-English answers about Velo-Sys rules-based SMS lead response, safety handoffs, quiet hours, STOP opt-outs, and pricing.",
       },
     ],
   }),
@@ -22,86 +17,57 @@ export const Route = createFileRoute("/faq")({
 
 const FAQ_CATEGORIES = [
   {
-    category: "General",
+    category: "How Velo-Sys Works",
     questions: [
       {
-        q: "What is VeloSys?",
-        a: "VeloSys texts your leads back instantly. When a customer texts or calls, the tool responds in under 8 seconds — qualifies them, answers questions, and books the appointment. You keep working while the tool handles the front end.",
+        q: "Does Velo-Sys use AI to write texts to my customers?",
+        a: "No. Velo-Sys uses plain deterministic rules — never an AI model improvising promises or inventing quotes. Every response follows a short, tested script you can try live right on the home page.",
       },
       {
-        q: "Who is VeloSys for?",
-        a: "Home-service contractors who take leads by phone or text: plumbers, HVAC, roofers, electricians, junk removal, landscapers, painters, and any other trade where speed-to-lead matters.",
+        q: "Who is Velo-Sys built for?",
+        a: "Local home-service trades that miss calls while working on job sites: HVAC, plumbing, electrical, roofing, fencing, landscaping, and similar field-service businesses.",
       },
       {
-        q: "How is this different from other tools?",
-        a: "VeloSys has one focus: respond to every lead instantly. No complex software suite. No add-on costs. No per-user fees. Single plan, $200/month, everything included. Most competitors charge more, require contracts, or sell you a platform with features you don't need.",
+        q: "What if a customer asks how much a job costs?",
+        a: "Velo-Sys never quotes a number. It replies that pricing depends on the job and your technician will go over it before any work starts, then returns to collecting the booking details.",
+      },
+      {
+        q: "What if a customer mentions a gas leak, smoke, or sparking outlet?",
+        a: "Emergency safety keywords immediately stop the booking script, advise the caller to leave the area and call 911 if anyone could be in danger (along with your phone number), and send an urgent owner alert.",
       },
     ],
   },
   {
-    category: "Setup & Integration",
+    category: "Consent, Opt-Outs & Quiet Hours",
     questions: [
       {
-        q: "How long does setup take?",
-        a: "About 5 minutes. You connect your existing phone number to VeloSys, and it starts responding immediately. No hardware. No installation. No training.",
+        q: "What happens if a web lead doesn't agree to texts?",
+        a: "If a homeowner submits your hosted /capture form without checking the SMS consent box, Velo-Sys sends zero texts and flags an alert for you to call them instead.",
       },
       {
-        q: "Do I need to install anything?",
-        a: "No. VeloSys works with your existing phone number. There's nothing to download, no hardware to install, no software to configure.",
+        q: "How are STOP and START handled?",
+        a: "Replying STOP (or plain-English phrases like 'please stop texting me') opts the contact out immediately and cancels future follow-ups. Normal phrases like 'my water won't stop' are not misread as opt-outs. Replying START re-enables texts and preserves any already-booked visit.",
       },
       {
-        q: "Will it work with my existing phone number?",
-        a: "Yes. You keep your current number. Your customers text and call the same number they always have. We route the messages through VeloSys on our end.",
-      },
-      {
-        q: "Can I integrate with ServiceTitan, Jobber, or Housecall Pro?",
-        a: "Yes. VeloSys can connect with your existing tools. Contact us for details on specific integrations.",
+        q: "Does it text customers late at night?",
+        a: "No. Automated follow-ups (24h, 72h, 168h) only go out between 8:00 a.m. and 8:00 p.m. in your business time zone. After three unanswered check-ins, Velo-Sys stops texting permanently.",
       },
     ],
   },
   {
-    category: "Pricing & Billing",
+    category: "Setup, Pipeline & Pricing",
     questions: [
       {
-        q: "How much does VeloSys cost?",
-        a: "$200/month. One plan. Everything included. No tiers, no add-ons, no hidden fees.",
+        q: "What do I get inside the Velo-Sys workspace?",
+        a: "You get a multi-tenant owner dashboard showing your leads, SMS conversations, owner alerts, and booked visits — plus a hosted /capture form link with SMS consent and controls to configure your service ZIP codes and open time windows.",
       },
       {
-        q: "Is there a contract?",
-        a: "No. Month-to-month. You can cancel anytime with no penalty.",
+        q: "How much does Velo-Sys cost?",
+        a: "$200/month flat, month-to-month, with no per-seat fees and no long-term contracts. You can cancel anytime.",
       },
       {
-        q: "Can I cancel anytime?",
-        a: "Yes. Cancel from your dashboard. No questions asked. No fees. You keep access through the end of your billing period.",
-      },
-      {
-        q: "Is there a free trial?",
-        a: "Yes. 14-day free trial. No credit card required. If VeloSys isn't right for you, cancel before the trial ends and you pay nothing.",
-      },
-    ],
-  },
-  {
-    category: "Technical",
-    questions: [
-      {
-        q: "How fast does it respond?",
-        a: "Under 8 seconds, 24/7. Whether it's 2 PM on a Tuesday or 2 AM on a Sunday, every lead gets an instant response. Industry research shows responding within 60 seconds makes you 391% more likely to convert.",
-      },
-      {
-        q: "What if a lead asks something the tool can't answer?",
-        a: "The tool hands off to you immediately. You get a notification and take over the conversation from your phone or dashboard. No lost leads, no awkward replies.",
-      },
-      {
-        q: "Can I see the conversations?",
-        a: "Yes. Every conversation is logged in your VeloSys dashboard. You can read the full history, see what the tool said, and jump in anytime.",
-      },
-      {
-        q: "Is my data secure?",
-        a: "Yes. All conversations are encrypted in transit and at rest. We never share or sell your data or your customers' data. VeloSys uses industry-standard security practices.",
-      },
-      {
-        q: "What phone numbers work with VeloSys?",
-        a: "Any US or Canada phone number that can receive SMS and calls. We'll help you with the porting or forwarding process during setup.",
+        q: "How do we connect live SMS for my business number?",
+        a: "During onboarding we walk through your phone forwarding and Twilio messaging setup (including carrier registration) together before flipping live SMS on.",
       },
     ],
   },
@@ -110,44 +76,42 @@ const FAQ_CATEGORIES = [
 function FAQPage() {
   return (
     <>
-      {/* HERO (dark) */}
-      <section className="relative overflow-hidden pt-16 pb-12 md:pt-24 md:pb-16" style={{ backgroundColor: "#000000" }}>
-        <div className="absolute inset-0 grid-bg opacity-60" />
-        <div className="absolute left-1/2 top-0 h-[500px] w-[800px] -translate-x-1/2 rounded-full" style={{ background: "rgba(29,78,216,0.1)", filter: "blur(120px)" }} />
-
-        <div className="relative mx-auto max-w-6xl px-6 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.3em]" style={{ color: "#1D4ED8" }}>
-            // FAQ
-          </p>
-          <h1 className="mt-6 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl" style={{ color: "#E5E7EB" }}>
-            Frequently asked questions.
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed" style={{ color: "#9CA3AF" }}>
-            Everything you need to know about VeloSys. If you don't see your question here, reach out.
-          </p>
+      <section className="hairline-b bg-[#FAF9F6]">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-20">
+          <div className="max-w-2xl">
+            <p className="font-mono-rule text-xs font-medium uppercase tracking-[0.14em] text-[#1D4ED8]">
+              FAQ
+            </p>
+            <h1 className="mt-3 text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-[#111827] sm:text-5xl">
+              Frequently asked questions.
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-[#52525B]">
+              Plain-English answers about how Velo-Sys works today. If you don&apos;t see your
+              question here, reach out directly.
+            </p>
+          </div>
         </div>
       </section>
 
-      {/* FAQ SECTIONS (light) */}
-      {FAQ_CATEGORIES.map(({ category, questions }) => (
-        <section key={category} className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#FFFFFF" }}>
-          <div className="mx-auto max-w-3xl px-6 py-16 md:py-20">
-            <h2 className="text-xs font-semibold uppercase tracking-[0.3em]" style={{ color: "#1D4ED8" }}>
+      {FAQ_CATEGORIES.map(({ category, questions }, idx) => (
+        <section
+          key={category}
+          className={`hairline-b ${idx % 2 === 0 ? "bg-white" : "bg-[#FAF9F6]"}`}
+        >
+          <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+            <h2 className="font-mono-rule text-xs font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
               {category}
             </h2>
-            <div className="mt-8 space-y-4">
+            <div className="mt-6 divide-y divide-[#E4E4E7] border-y border-[#E4E4E7]">
               {questions.map(({ q, a }) => (
-                <details
-                  key={q}
-                  className="group card-light rounded-xl transition-shadow"
-                >
-                  <summary className="flex cursor-pointer items-center justify-between px-6 py-5 text-sm font-medium" style={{ color: "#1F2937" }}>
-                    {q}
-                    <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" style={{ color: "#6B7280" }} />
+                <details key={q} className="group py-5">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-base font-medium text-[#111827]">
+                    <span>{q}</span>
+                    <span className="font-mono-rule shrink-0 text-[#71717A] transition-transform group-open:rotate-45">
+                      +
+                    </span>
                   </summary>
-                  <div className="px-6 pb-5">
-                    <p className="text-sm leading-relaxed" style={{ color: "#6B7280" }}>{a}</p>
-                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-[#52525B]">{a}</p>
                 </details>
               ))}
             </div>
@@ -155,28 +119,20 @@ function FAQPage() {
         </section>
       ))}
 
-      {/* FINAL CTA (light) */}
-      <section className="border-t" style={{ borderColor: "#E5E7EB", backgroundColor: "#F8FAFC" }}>
-        <div className="mx-auto max-w-6xl px-6 py-20 text-center md:py-24">
-          <h2 className="text-3xl font-bold tracking-tight md:text-5xl" style={{ color: "#1F2937" }}>
+      <section className="bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14 text-center sm:px-6 md:py-20">
+          <h2 className="text-3xl font-semibold tracking-[-0.025em] text-[#111827]">
             Still have questions?
           </h2>
-          <p className="mx-auto mt-4 max-w-md" style={{ color: "#6B7280" }}>
-            We're here to help. Reach out and we'll get back to you fast.
+          <p className="mx-auto mt-3 max-w-md text-sm text-[#52525B]">
+            Reach out and we&apos;ll answer straight — or test the live engine on the home page.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-            <Link
-              to="/contact"
-              className="btn-primary w-full sm:w-auto font-semibold text-sm uppercase tracking-wider"
-            >
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link to="/contact" className="btn-primary">
               Contact us
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <a
-              href="mailto:ops@velosys.io"
-              className="inline-flex h-14 w-full sm:w-auto items-center justify-center gap-2 rounded-lg px-7 text-sm font-semibold transition-colors"
-              style={{ color: "#1F2937", border: "2px solid #E5E7EB" }}
-            >
+            <a href="mailto:ops@velosys.io" className="btn-secondary">
               Email ops@velosys.io
             </a>
           </div>
